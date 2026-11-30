@@ -13,19 +13,17 @@ public class RemoteControl extends LinearOpMode {
 
     //Op mode runs when the robot runs. It runs the whole time.
     public void runOpMode() {
-
-        double intakePower = 1;
-        double triggerPower = 0.85;
-        double leftShooterVelocity = 1725;
-        double rightShooterVelocity = 1725;
-        double leftPValue = 70;
-        double rightPValue = 100;
-        boolean halfWheelSpeed = false;
-        double wheelSpeedMultiplier = 1.0;
-
         // Create a LinearOpModeVariable and pass it to the RockinBot constructor
         LinearOpMode o = this;
         RockinBot r = new RockinBot(o);
+
+        double intakePower = r.INTAKE_POWER;
+        double triggerPower = r.TRIGGER_POWER;
+        double leftShooterVelocity = r.LEFT_SHOOTER_VELOCITY;
+        double rightShooterVelocity = r.RIGHT_SHOOTER_VELOCITY;
+        double leftPValue = r.LEFT_PVALUE;
+        double rightPValue = r.RIGHT_PVALUE;
+
         r.setRightPValue(rightPValue);
         r.setLeftPValue(leftPValue);
 
@@ -43,10 +41,7 @@ public class RemoteControl extends LinearOpMode {
         velocityGraph.start();
         // Run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-            r.setWheelPower(
-                -gamepad1.left_stick_y * wheelSpeedMultiplier,
-                -gamepad1.left_stick_x * wheelSpeedMultiplier,
-                gamepad1.right_stick_x * wheelSpeedMultiplier);
+            r.setWheelPower(-gamepad1.left_stick_y, -gamepad1.left_stick_x, gamepad1.right_stick_x);
 
             // Control the trigger
             if(gamepad1.right_trigger > 0) {
@@ -68,11 +63,6 @@ public class RemoteControl extends LinearOpMode {
             }
             else if(gamepad1.cross) {
                 r.intakePower(0);
-            }
-
-            if (gamepad1.dpadDownWasReleased()) {
-                halfWheelSpeed = !halfWheelSpeed;
-                wheelSpeedMultiplier = halfWheelSpeed ? 0.5 : 1;
             }
 
             // Control the lumberjack, smaller numbers make right one go down and bigger numbers make left one go down
@@ -139,7 +129,6 @@ public class RemoteControl extends LinearOpMode {
             if (telemetryTimer.seconds() >= 0.5) {
                 telemetry.addData("Trigger power setting", "%.0f%%", triggerPower * 100);
                 telemetry.addData("Intake power setting", "%.0f%%", intakePower * 100);
-                telemetry.addData("Wheel speed multiplier", "%.0f%%", wheelSpeedMultiplier * 100);
                 r.printDataOnScreen();
                 telemetryTimer.reset();
             }
