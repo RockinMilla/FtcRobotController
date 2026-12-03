@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Supplied official descriptions and criteria for seven FTC judged awards, plus Judges' Choice and alliance award summaries from the 2026-2027 competition manual.">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>FTC Awards Guide | 2026-2027</title>
+  <style>
+    :root { color-scheme: light; --ink: #172b45; --muted: #52637a; --line: #d7e0eb; --blue: #1856a0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7fb; color: var(--ink); font: 16px/1.55 "Segoe UI", Arial, sans-serif; }
+    main { max-width: 1120px; margin: auto; padding: 28px 20px; }
+    a { color: var(--blue); text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #b36400; outline-offset: 4px; }
+    .hero { padding: 22px; background: linear-gradient(120deg, #eaf2ff, #fff9e9); border: 1px solid var(--line); border-radius: 16px; }
+    .eyebrow { margin: 0 0 6px; color: var(--blue); font-size: .78rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.15; letter-spacing: -.035em; }
+    .intro { max-width: 740px; margin: 10px 0 14px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .button { display: inline-block; padding: 7px 12px; border: 1px solid var(--blue); border-radius: 7px; background: white; color: var(--blue); font: inherit; font-size: .9rem; font-weight: 650; text-decoration: none; cursor: pointer; }
+    .button.primary { background: var(--blue); color: white; }
+    .source-note { margin: 12px 0 0; font-size: .8rem; color: var(--muted); }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 16px 0; font-size: .87rem; }
+    .notice { padding: 9px 12px; margin: 0 0 18px; border-left: 3px solid #c18b20; background: #fff9e9; font-size: .88rem; }
+    .section-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin: 20px 0 10px; }
+    .section-heading h2 { margin: 0; font-size: 1.3rem; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .85rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    article { padding: 16px; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--accent, var(--blue)); border-radius: 10px; scroll-margin-top: 16px; }
+    .card-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    h3 { margin: 0; font-size: 1.2rem; line-height: 1.3; }
+    .page { flex: none; font-size: .78rem; white-space: nowrap; }
+    .theme { margin: 4px 0 8px; color: var(--accent, var(--blue)); font-size: .76rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    article p { margin: 8px 0; }
+    .badge { display: inline-block; margin: 2px 0 4px; padding: 2px 8px; border-radius: 5px; background: #edf3fa; color: #354e6d; font-size: .76rem; font-weight: 650; }
+    .badge.required { background: #fff1cc; color: #765100; }
+    dl { margin: 8px 0 0; font-size: .9rem; }
+    dt { margin-top: 8px; font-weight: 700; }
+    dd { margin: 2px 0 0; color: var(--muted); }
+    .verbatim { grid-column: 1 / -1; }
+    .criteria { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .9rem; }
+    .criteria caption { text-align: left; font-weight: 700; margin-bottom: 6px; }
+    .criteria th, .criteria td { padding: 6px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .criteria thead { background: #edf3fa; }
+    .criteria tbody th { font-weight: 600; }
+    .criteria ol { margin: 4px 0 0; padding-left: 22px; }
+    .optional { background: #fafbfd; }
+    .alliance article { --accent: #87600a; }
+    footer { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; }
+    @media (max-width: 650px) {
+      main { padding: 16px 12px; }
+      .hero { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+      article { padding: 12px; }
+    }
+    @media print {
+      @page { margin: 12mm; }
+      body { background: white; font-size: 10pt; }
+      main { max-width: none; padding: 0; }
+      .hero { padding: 10px; background: white; }
+      h1 { font-size: 24pt; }
+      nav, .actions { display: none; }
+      .grid { gap: 8px; }
+      article { padding: 10px; break-inside: avoid; }
+      .section-heading { break-after: avoid; }
+      a { color: inherit; }
+      footer { font-size: 8pt; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <p class="eyebrow">FIRST Tech Challenge / 2026-2027 BIOBUZZ</p>
+      <h1>FTC Awards Guide</h1>
+      <p class="intro">Award descriptions and criteria, organized for easy reference, with links to the official details.</p>
+      <div class="actions">
+        <a class="button primary" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=54" target="_blank" rel="noopener">Open official manual</a>
+        <button class="button" type="button" id="print-guide">Print / save as PDF</button>
+      </div>
+      <p class="source-note">Source: Competition Manual, version TU09, Section 6, pages 54-57. Checked November 14, 2026.</p>
+    </header>
+
+    <nav aria-label="Jump to an award">
+      <a href="#think">Think</a>
+      <a href="#connect">Connect</a>
+      <a href="#reach">Reach</a>
+      <a href="#sustain">Sustain</a>
+      <a href="#innovate">Innovate</a>
+      <a href="#control">Control</a>
+      <a href="#design">Design</a>
+      <a href="#judges-choice">Judges' Choice</a>
+      <a href="#winning-alliance">Winning Alliance</a>
+      <a href="#finalist-alliance">Finalist Alliance</a>
+    </nav>
+
+    <aside class="notice"><strong>Source wording and summaries.</strong> The Think, Connect, Reach, Sustain, Innovate, Control, and Design Award sections preserve the text you supplied. Judges' Choice and alliance awards remain condensed summaries. Consult the manual for complete criteria and updates. This guide covers only pages 54-57, not every FTC award.</aside>
+
+    <section aria-labelledby="judged-heading">
+      <div class="section-heading">
+        <h2 id="judged-heading">Judged awards</h2>
+        <p>Engineering, outreach, and the people behind the robot</p>
+      </div>
+      <div class="grid">
+        <article id="think" class="verbatim">
+          <div class="card-heading"><h3>6.3.2 Think Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=54">p. 54 / 6.3.2</a></div>
+          <p>The Think Award recognizes a team for their excellent PORTFOLIO. The PORTFOLIO is a clear and organized record of the team's engineering journey and growth this season. JUDGES look at this document to find the most deserving recipient. Teams may also share extra details about their building, design, or programming process in their PORTFOLIO to help JUDGES understand their choices.</p>
+          <table class="criteria">
+            <caption>Table 6-3: Think Award Criteria</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col">#</th><th scope="col">Think Award Criteria</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Required</th><td>1</td><td>Team must submit a PORTFOLIO. The PORTFOLIO must include at least one of these engineering topics:
+                <ol type="A">
+                  <li>evidence of use of the engineering process,</li>
+                  <li>lessons learned and applied relating to the design of their ROBOT,</li>
+                  <li>comparing choices: Show how you looked at different ideas and explain why you chose one over the other, and/or</li>
+                  <li>math choices: Show how you used math to make decisions about your ROBOT or programming design.</li>
+                </ol>
+              </td></tr>
+              <tr><th scope="row">Encouraged</th><td>2</td><td>Information in the PORTFOLIO should be easy to read and easy to find</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="connect" class="verbatim" style="--accent: #167060">
+          <div class="card-heading"><h3>6.3.3 Connect Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=54">p. 54 / 6.3.3</a></div>
+          <p>The Connect Award recognizes a team that builds meaningful partnerships with members of the science, technology, engineering, and mathematics (STEM) community. Through these partnerships, the team develops new knowledge, skills, and resources that support its long-term growth. The team has a clear plan with defined actions to achieve its goals. A PORTFOLIO is not required for this award.</p>
+          <table class="criteria">
+            <caption>Table 6-4: Connect Award Criteria</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col">#</th><th scope="col">Connect Award Criteria</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Required</th><td>1</td><td>Team demonstrates professional development competency by explaining its plan for developing team member skills, including both:
+                <ol type="A">
+                  <li>the team&rsquo;s goals for learning, and</li>
+                  <li>the steps the team has taken or will take to reach those goals.</li>
+                </ol>
+              </td></tr>
+              <tr><th scope="row">Encouraged</th><td>2</td><td>Team demonstrates networking competency by building and maintaining meaningful inperson or virtual relationships with professionals in STEM.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>3</td><td>Team demonstrates collaboration competency by actively working with members of the engineering community through mentoring, knowledge sharing, technical guidance, or collaborative activities.</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="reach" class="verbatim" style="--accent: #167060">
+          <div class="card-heading"><h3>6.3.4 Reach Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=55">p. 55 / 6.3.4</a></div>
+          <p>The Reach Award recognizes a team that has introduced and recruited new people into FIRST. Through their outreach efforts, they have inspired and motivated others to join the FIRST community and actively participate in its programs. A PORTFOLIO is not required for this award.</p>
+          <table class="criteria">
+            <caption>Table 6-5 Reach Award Criteria</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col">#</th><th scope="col">Reach Award Criteria</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Required</th><td>1</td><td>Team demonstrates outreach planning competency by clearly explaining all of the following:
+                <ol type="A">
+                  <li>its outreach objectives,</li>
+                  <li>the strategy behind its outreach activities, and</li>
+                  <li>how these activities support the growth of the FIRST community.</li>
+                </ol>
+              </td></tr>
+              <tr><th scope="row">Required</th><td>2</td><td>Team demonstrates successful recruitment of new teams, coaches, mentors, or volunteers who have not previously participated in the FIRST community</td></tr>
+              <tr><th scope="row">Encouraged</th><td>3</td><td>Team demonstrates strong communication competencies by serving as an ambassador for FIRST and increasing public awareness of FIRST programs through effective outreach and communication.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>4</td><td>Demonstrates media and promotion competencies by developing creative, continuously improving outreach materials that effectively introduce both the team and FIRST to the public.</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="sustain" class="verbatim" style="--accent: #167060">
+          <div class="card-heading"><h3>6.3.5 Sustain Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=55">p. 55 / 6.3.5</a></div>
+          <p>The Sustain Award recognizes a team that has established the leadership, resources, and organizational practices needed to ensure that its team or program can continue and grow in future seasons. A PORTFOLIO is not required for this award.</p>
+          <table class="criteria">
+            <caption>Table 6-6 Sustain Award Criteria</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col">#</th><th scope="col">Sustain Award Criteria</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Required</th><td>1</td><td>Team demonstrates organizational sustainability competency by explaining its plans for long-term success, including one or more of the following:
+                <ol type="A">
+                  <li>financial sustainability,</li>
+                  <li>season planning, and/or</li>
+                  <li>long-term team sustainability objectives.</li>
+                </ol>
+              </td></tr>
+              <tr><th scope="row">Required</th><td>2</td><td>Team demonstrates project management competency by explaining how it measures, reviews, and tracks progress toward its sustainability plans and objectives.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>3</td><td>Team demonstrates leadership development competency through clearly defined team roles and an intentional process for preparing future student leaders.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>4</td><td>Team demonstrates risk management competency by identifying organizational constraints, implementing mitigation strategies, and adapting plans when challenges arise.</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="innovate" class="verbatim" style="--accent: #7851a5">
+          <div class="card-heading"><h3>6.3.6 Innovate Award sponsored by RTX</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=56">p. 56 / 6.3.6</a></div>
+          <p>The Innovate Award recognizes a team that designs creative solutions to game challenges. JUDGES give this award to a team with a creative and original design for one or more parts of their ROBOT. JUDGES look at the design itself, how well it works, and the creative thinking behind it. The award can recognize the design of the whole ROBOT or one MECHANISM on the ROBOT. The design should work well during most MATCHES, but it does not need to work every time. A PORTFOLIO is not required for this award.</p>
+          <table class="criteria">
+            <caption>Table 6-7: Innovate Award Criteria</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col">#</th><th scope="col">Innovate Award Criteria</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Required</th><td>1</td><td>The team demonstrates their engineering competency by showing examples of their engineering work that explain how the team developed their design.</td></tr>
+              <tr><th scope="row">Required</th><td>2</td><td>The design of the ROBOT or ROBOT MECHANISM is creative, unique, or both.</td></tr>
+              <tr><th scope="row">Required</th><td>3</td><td>The creative design must be stable and reliable. It must help the team reach its game goals most of the time.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>4</td><td>Designs often involve risks. The team should explain how they reduced those risks.</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="control" class="verbatim" style="--accent: #7851a5">
+          <div class="card-heading"><h3>6.3.7 Control Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=56">p. 56 / 6.3.7</a></div>
+          <p>The Control Award recognizes a team that uses sensors and software to solve game challenges in a creative way. Examples include autonomous operation, smarter mechanical systems, or sensors that improve results. The solution should work well during most MATCHES, but it does not need to work every time. Teams may use their solution during the AUTO period, the TELEOP period, or both. The team's PORTFOLIO must include a summary of the software, sensors, and mechanical control system. The PORTFOLIO does not need to include the full code itself.</p>
+          <table class="criteria">
+            <caption>Table 6-8: Control Award Criteria</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col">#</th><th scope="col">Control Award Criteria</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Required</th><td>1</td><td>Team must submit a PORTFOLIO. The PORTFOLIO must include all of the following:
+                <ol type="A">
+                  <li>hardware or software control COMPONENTS on the ROBOT,</li>
+                  <li>the challenges each COMPONENT or system solves, and</li>
+                  <li>the function of each COMPONENT or system.</li>
+                </ol>
+              </td></tr>
+              <tr><th scope="row">Required</th><td>2</td><td>The team must use one or more hardware or software solutions that use external feedback to control the ROBOT and improve how it performs.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>3</td><td>The control solution(s) should work consistently during most MATCHES.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>4</td><td>The team can explain how reliable their solution is. They can show this by demonstrating that it works, or by explaining how it could be improved.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>5</td><td>The team should describe what they learned while using the engineering process to develop their control solutions (sensors, hardware, algorithms, or a combination).</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="design" class="verbatim" style="--accent: #7851a5">
+          <div class="card-heading"><h3>6.3.8 Design Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=57">p. 57 / 6.3.8</a></div>
+          <p>The Design Award recognizes a team that understands the principles of industrial design. This means balancing form, function, and appearance while meeting the needs of this season's game. The team's design process should result in a ROBOT that is efficient and that solves the game's challenges well. A PORTFOLIO is not required for this award.</p>
+          <table class="criteria">
+            <caption>Table 6-9: Design Award Criteria</caption>
+            <thead><tr><th scope="col">Level</th><th scope="col">#</th><th scope="col">Design Award Criteria</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Required</th><td>1</td><td>Team must describe or demonstrate that their ROBOT is elegant, efficient (simple to build and operate), and/or practical to maintain.</td></tr>
+              <tr><th scope="row">Required</th><td>2</td><td>The design of the entire ROBOT, or the detailed process used to create it, must be considered &ndash; not just one COMPONENT.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>3</td><td>The ROBOT stands out from other ROBOTS because of its appearance and how well it functions.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>4</td><td>The team has clearly thought through the reasons behind their design choices, such as inspiration or function.</td></tr>
+              <tr><th scope="row">Encouraged</th><td>5</td><td>The design works consistently and aligns with the team's game plan or strategy.</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article id="judges-choice" class="optional">
+          <div class="card-heading"><h3>Judges' Choice Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=57">p. 57 / 6.3.9</a></div>
+          <p class="theme">Recognition beyond the categories</p>
+          <span class="badge">Optional event award</span>
+          <p>Allows judges to honor exceptional team qualities or contributions that do not fit the other award categories.</p>
+          <dl>
+            <dt>Availability</dt><dd>Not offered at every event; page 57 provides no separate criteria table.</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="alliance" aria-labelledby="alliance-heading">
+      <div class="section-heading">
+        <h2 id="alliance-heading">Tournament alliance awards</h2>
+        <p>Earned through playoff results, not judging</p>
+      </div>
+      <div class="grid">
+        <article id="winning-alliance">
+          <div class="card-heading"><h3>Winning Alliance Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=57">p. 57 / 6.4.1</a></div>
+          <p class="theme">Playoff champions</p>
+          <p>Honors the alliance represented in the final playoff match that wins the tournament. Multi-division events recognize both division winners and event-final winners.</p>
+        </article>
+        <article id="finalist-alliance">
+          <div class="card-heading"><h3>Finalist Alliance Award</h3><a class="page" href="https://ftc-resources.firstinspires.org/ftc/game/manual#page=57">p. 57 / 6.4.2</a></div>
+          <p class="theme">Playoff runners-up</p>
+          <p>Honors the runner-up alliance represented in the final playoff match. Multi-division events recognize both division finalists and event-final finalists.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>Official FIRST rules take precedence. <a href="https://ftc-resources.firstinspires.org/ftc/game/manual">Source manual</a></span>
+      <span>v20261114-07</span>
+    </footer>
+  </main>
+  <script>
+    document.getElementById("print-guide").addEventListener("click", function () {
+      window.print();
+    });
+  </script>
+</body>
+</html>

@@ -5,6 +5,9 @@ import com.acmerobotics.dashboard.FtcDashboard;
 // All the things that we use and borrow
 import static android.os.SystemClock.sleep;
 
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -46,7 +49,9 @@ public class RockinBot {
     private DcMotor trigger = null;
     private Servo lumberjackLeft = null;
     private Servo lumberjackRight = null;
-    // private Limelight3A limelight;
+    private Limelight3A limelight;
+    private static final int APRILTAG_PIPELINE = 0;
+    private static final long LIMELIGHT_MAX_STALENESS_MS = 250;
     public GoBildaPinpointDriver odo = null;
     private double leftFrontPower = 0;
     private double rightFrontPower = 0;
@@ -139,8 +144,6 @@ public class RockinBot {
         lumberjackLeft = o.hardwareMap.get(Servo.class, "lumberjackLeft");
         lumberjackRight = o.hardwareMap.get(Servo.class, "lumberjackRight");
 
-        // limelight = o.hardwareMap.get(Limelight3A.class, "limelight");
-        // limelight.pipelineSwitch(0);
         // RevHubOrientationOnRobot revHubOrientationOnRobot = new RevHubOrientationOnRobot(
         //         RevHubOrientationOnRobot.LogoFacingDirection.UP,
         //         RevHubOrientationOnRobot.UsbFacingDirection.RIGHT);
@@ -148,25 +151,72 @@ public class RockinBot {
         RobotLog.vv("Rockin' Robots", "Hardware Initialized");
     }
 
-    // public void startLimelight()
-    // {
-    //     limelight.start();
-    // }
+    public void initializeLimelight() {
+        limelight = o.hardwareMap.get(Limelight3A.class, "limelight");
+        if (!limelight.pipelineSwitch(APRILTAG_PIPELINE)) {
+            throw new IllegalStateException("Limelight could not select AprilTag pipeline 0");
+        }
+        limelight.start();
+        RobotLog.vv("Rockin' Robots", "Limelight initialized on AprilTag pipeline 0");
+    }
 
-    // public void loopLimelight(){
-    //     odo.update();
-    //     limelight.updateRobotOrientation(odo.getHeading());
-    //     LLResult result = limelight.getLatestResult();
-    //     if(result != null && result.isValid())
-    //     {
-    //         o.telemetry.addData("X", result.getTx());
-    //         o.telemetry.addData("Y", result.getTy());
-    //         o.telemetry.addData("A", result.getTa());
-    //         o.telemetry.addData("BotPose", botPose);
-    //         o.telemetry.addData("Yaw", botPose.getOrientation().getYaw());
-    //         getPinpointPosition();
-    //     }
-    // }
+    public boolean hasAprilTag() {
+        return hasAprilTag(Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    public boolean hasRedAprilTag() {
+        return hasAprilTag(30, 37);
+    }
+
+    public boolean hasBlueAprilTag() {
+        return hasAprilTag(38, 45);
+    }
+
+    private boolean hasAprilTag(int minId, int maxId) {
+        if (limelight == null) {
+            throw new IllegalStateException("Call initializeLimelight() before hasAprilTag()");
+        }
+        LLResult result = limelight.getLatestResult();
+        if (!limelight.isRunning()
+                || result == null
+                || !result.isValid()
+                || result.getPipelineIndex() != APRILTAG_PIPELINE
+                || !(result.getStaleness() <= LIMELIGHT_MAX_STALENESS_MS)) {
+            return false;
+        }
+        for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
+            int id = fiducial.getFiducialId();
+            if (id >= minId && id <= maxId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void waitForAprilTag() {
+        waitForAprilTag(Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+
+    public void waitForRedAprilTag() {
+        waitForAprilTag(30, 37);
+    }
+
+    public void waitForBlueAprilTag() {
+        waitForAprilTag(38, 45);
+    }
+
+    private void waitForAprilTag(int minId, int maxId) {
+        while (!o.isStopRequested() && !hasAprilTag(minId, maxId)) {
+            o.idle();
+        }
+    }
+
+    public void stopLimelight() {
+        if (limelight != null) {
+            limelight.stop();
+        }
+    }
+
     // Remote control driving functions
     public void setWheelPower(double leftStickY, double leftStickX, double rightStickX) {
         double wheelMultiplier = 0.85;

@@ -32,6 +32,32 @@ If you are an Android Studio programmer, there are several ways to download this
 
 Once you have downloaded and uncompressed (if needed) your folder, you can use Android Studio to import the folder  ("Import project (Eclipse ADT, Gradle, etc.)").
 
+## Limelight AprilTag detection
+
+Connect the Limelight 3A to the Control Hub by USB and configure it with the
+hardware name `limelight`. In the Limelight web interface, configure pipeline 0
+as an AprilTag pipeline with the correct tag family, and save it.
+
+**Second Tip Auto** initializes and starts the camera during INIT. Driver Station
+telemetry displays an initial **AprilTag visible** reading. The existing driving
+and shooting sequence does not depend on tag visibility. Camera polling stops
+on normal completion.
+
+Other OpModes can call `r.initializeLimelight()`, then `r.hasAprilTag()` to check
+whether any AprilTag is visible, and `r.stopLimelight()` when finished.
+**Red Second Tip Auto** duplicates **Second Tip Auto**, but waits for a red
+AprilTag (IDs 30-37) instead of a blue AprilTag before starting the same sequence.
+Use `r.hasRedAprilTag()` for IDs 30-37 or `r.hasBlueAprilTag()` for IDs 38-45
+(inclusive) to check visibility without waiting.
+Call `r.waitForAprilTag()` to wait until any AprilTag appears.
+Use `r.waitForRedAprilTag()` or `r.waitForBlueAprilTag()` to wait for the
+corresponding ID range. Each wait returns when a matching tag is detected or
+STOP is requested, with no timeout.
+The check returns false for missing, invalid, or more than 250 ms old results,
+results from another pipeline, or results without fiducial detections. It throws
+if initialization has not been called; hardware configuration and pipeline
+selection errors are surfaced during initialization.
+
 ## Live Shooter Velocity Graph
 
 After deploying this code, INIT **Second Tip Auto** or PLAY **Remote Control**
