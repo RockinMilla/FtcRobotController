@@ -289,7 +289,7 @@ public class RockinBot {
     }
 
     public void setLumberjackDown(){
-        setLumberjackPositions(0.102, 0.66);
+        setLumberjackPositions(0.1, 0.655);
     }
 
     public void setLumberjackUp(){

@@ -48,7 +48,7 @@ public class BlueSecondTipOnly extends LinearOpMode {
         r.triggerPower(r.TRIGGER_POWER);
         sleep(800);
         r.intakePower(r.INTAKE_POWER);
-        sleep(1000);
+        sleep(2000);
         r.triggerPower(0);
         r.intakePower(0);
 
