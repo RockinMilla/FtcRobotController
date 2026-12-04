@@ -116,6 +116,23 @@ storage. Reloading the page can download completed runs again. Runs stopped earl
 are finalized automatically, so they can be downloaded without restarting the server.
 Long runs retain the latest 20,000 samples per attempt and are marked partial.
 
+## Remote Control Motor Power
+
+Select **Remote Control Motor Power** for the same driving, intake, trigger,
+shooter tuning, and lumberjack controls as **Remote Control**, with motor-focused
+Driver Station telemetry instead of the velocity graph.
+As in Remote Control, pressing PLAY starts the intake and both shooters.
+Every 250 ms, each of the four drive motors, intake, trigger, and two shooters
+has a named row showing measured current draw (amps) first, followed by its
+signed SDK power setting (%).
+Current indicates electrical load; the power setting is not measured watts.
+The shooters use velocity control, so their SDK power settings do not report
+the controller's actual closed-loop output. Shooter targets and P values remain
+visible while tuning. Standard positional lumberjack servos do not provide
+individual current readings through this API.
+This OpMode uses the same configured hardware as Remote Control and requires
+motors supporting `DcMotorEx` current sensing (REV Hub motor ports).
+
 ## Lumberjack Test
 
 Select **Lumberjack Test** for a stationary test of the standard positional servos
