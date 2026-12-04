@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-@Autonomous(name="Park Auto", group="Robot")
+@Autonomous(name="Park", group="Robot")
 public class ParkAuto extends LinearOpMode {
     @Override
     public void runOpMode() {

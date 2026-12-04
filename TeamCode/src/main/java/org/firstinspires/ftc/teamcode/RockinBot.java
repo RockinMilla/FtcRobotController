@@ -194,21 +194,38 @@ public class RockinBot {
     }
 
     public void waitForAprilTag() {
-        waitForAprilTag(Integer.MIN_VALUE, Integer.MAX_VALUE);
+        waitForAprilTag(Integer.MIN_VALUE, Integer.MAX_VALUE, 30);
     }
 
-    public void waitForRedAprilTag() {
-        waitForAprilTag(30, 37);
+    public boolean waitForRedAprilTag() {
+        return waitForRedAprilTag(30);
     }
 
-    public void waitForBlueAprilTag() {
-        waitForAprilTag(38, 45);
+    public boolean waitForRedAprilTag(double maxTimeoutSeconds) {
+        return waitForAprilTag(30, 37, maxTimeoutSeconds);
     }
 
-    private void waitForAprilTag(int minId, int maxId) {
-        while (!o.isStopRequested() && !hasAprilTag(minId, maxId)) {
+    public boolean waitForBlueAprilTag() {
+        return waitForBlueAprilTag(30);
+    }
+
+    public boolean waitForBlueAprilTag(double maxTimeoutSeconds) {
+        return waitForAprilTag(38, 45, maxTimeoutSeconds);
+    }
+
+    private boolean waitForAprilTag(int minId, int maxId, double maxTimeoutSeconds) {
+        if (Double.isNaN(maxTimeoutSeconds) || maxTimeoutSeconds < 0) {
+            throw new IllegalArgumentException("AprilTag timeout must be non-negative");
+        }
+        runtime.reset();
+        while (!o.isStopRequested()
+                && runtime.seconds() < maxTimeoutSeconds) {
+            if (hasAprilTag(minId, maxId)) {
+                return true;
+            }
             o.idle();
         }
+        return false;
     }
 
     public void stopLimelight() {

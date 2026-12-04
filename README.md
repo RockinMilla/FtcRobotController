@@ -45,14 +45,22 @@ on normal completion.
 
 Other OpModes can call `r.initializeLimelight()`, then `r.hasAprilTag()` to check
 whether any AprilTag is visible, and `r.stopLimelight()` when finished.
-**Red Second Tip Auto** duplicates **Second Tip Auto**, but waits for a red
+**Red Second Tip Auto** duplicates **Blue Second Tip Auto**, but waits for a red
 AprilTag (IDs 30-37) instead of a blue AprilTag before starting the same sequence.
 Use `r.hasRedAprilTag()` for IDs 30-37 or `r.hasBlueAprilTag()` for IDs 38-45
 (inclusive) to check visibility without waiting.
 Call `r.waitForAprilTag()` to wait until any AprilTag appears.
 Use `r.waitForRedAprilTag()` or `r.waitForBlueAprilTag()` to wait for the
-corresponding ID range. Each wait returns when a matching tag is detected or
-STOP is requested, with no timeout.
+corresponding ID range. Each wait returns when a matching tag is detected,
+STOP is requested, or the default 30-second timeout expires.
+Pass a maximum wait in seconds, such as `r.waitForRedAprilTag(15)` or
+`r.waitForBlueAprilTag(15)`, to also return when that time has elapsed.
+The timeout starts when the method is called. Zero returns immediately;
+negative or NaN timeouts throw an error.
+The red and blue wait methods return true on detection or false on timeout or
+STOP. **Blue Second Tip Auto** and **Red Second Tip Auto** use this result to
+skip both shooting rounds and flower collection on their 15-second wait timeout,
+stop the shooters, and follow their normal parking route.
 The check returns false for missing, invalid, or more than 250 ms old results,
 results from another pipeline, or results without fiducial detections. It throws
 if initialization has not been called; hardware configuration and pipeline
