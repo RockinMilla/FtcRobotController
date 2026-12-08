@@ -39,7 +39,7 @@ public class BlueSecondTipOnly extends LinearOpMode {
 
             // Shoot 2nd round: balls 5, 6, 7, & 8
             sleep(1000);
-            r.driveToPos(-230, -400, 15, 20, 2, 1); // Pull pollen out of flower
+            r.driveToPos(-230, -300, 15, 20, 2, 1); // Pull pollen out of flower
             r.driveToPos(-230, -200, 15, 10, 2, 2); // Go forward to get more
             sleep(2000);
             r.triggerPower(0);
