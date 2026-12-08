@@ -70,12 +70,12 @@ public class RockinBot {
     final ElapsedTime runtime = new ElapsedTime();
     final ElapsedTime pinpointTime = new ElapsedTime();
 
-    public static final double LEFT_SHOOTER_VELOCITY = 1765;
-    public static final double RIGHT_SHOOTER_VELOCITY = 1765;
-    public static final double LEFT_PVALUE = 60;
-    public static final double RIGHT_PVALUE = 80;
-    public static final double TRIGGER_POWER = 1;
-    public static final double INTAKE_POWER = 0.8;
+    public final double LEFT_SHOOTER_VELOCITY = 1765;
+    public final double RIGHT_SHOOTER_VELOCITY = 1765;
+    public final double LEFT_PVALUE = 60;
+    public final double RIGHT_PVALUE = 80;
+    public final double TRIGGER_POWER = 1;
+    public final double INTAKE_POWER = 0.8;
     // During runtime
 
     public RockinBot(LinearOpMode opMode) {
