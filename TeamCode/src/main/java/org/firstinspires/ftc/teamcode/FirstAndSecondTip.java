@@ -28,8 +28,8 @@ public class FirstAndSecondTip extends LinearOpMode {
         r.triggerPower(0);
 
         // Collect balls from corner
-        r.driveToPos(0, -150, 0, 25, 5, 1, 0.5); // Waypoint to get off the wall
-        r.driveToPos(400, -20, -85, 50,2, 3, 0.7); // Move to collect balls
+        r.driveToPos(0, -150, 0, 50, 5, 1); // Waypoint to get off the wall
+        r.driveToPos(800, -20, -85, 50,2, 3); // Move to collect balls
         r.driveToPos(1100, 0, -85, 50, 2, 2, 0.5); // Collect them
         sleep(500);
 
