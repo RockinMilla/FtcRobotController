@@ -134,8 +134,8 @@ public class RockinBot {
         leftPidf = leftShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
         rightPidf = rightShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        setLeftPValue(55);
-        setRightPValue(55); // this often gets overwritten by other programs
+        setLeftPValue(LEFT_PVALUE);
+        setRightPValue(RIGHT_PVALUE); // setting to default but it can get overwritten by other programs
 
         trigger = o.hardwareMap.get(DcMotorEx.class, "trigger");
         trigger.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -301,13 +301,12 @@ public class RockinBot {
         lumberjackLeft.setPosition(leftPosition);
         lumberjackRight.setPosition(rightPosition);
 
-        RobotLog.vv("Rockin' Robots", "Lumberjack Left position: %.2f", leftPosition);
-        RobotLog.vv("Rockin' Robots", "Lumberjack Right position: %.2f", rightPosition);
+        RobotLog.vv("Rockin' Robots", "Lumberjack positions: left %.2f, right %.2f", leftPosition, rightPosition);
     }
 
     public void setLumberjackDown(){
-        setLumberjackPositions(0.1, 0.655);
-    }
+        setLumberjackPositions(0.1, 0.69);
+    } // was .655
 
     public void setLumberjackUp(){
         setLumberjackPositions(0.73, 0.03);
@@ -372,7 +371,7 @@ public class RockinBot {
             yLoc = pos.getY(DistanceUnit.MM);
             hLoc = pos.getHeading(AngleUnit.DEGREES);
             if (!Double.isNaN(xLoc) && !Double.isNaN(yLoc) && !Double.isNaN(hLoc)) {
-                RobotLog.vv("Rockin' Robots",
+                RobotLog.vv("Rockin' Position",
                         "New Position: {X: %.1f, Y: %.1f, H: %.1f}", xLoc, yLoc, hLoc);
                 return true;
             }
@@ -386,7 +385,7 @@ public class RockinBot {
     }
 
     public void stopMoving() {
-        RobotLog.vv("Rockin' Robots", "stopMoving()");
+        RobotLog.vv("Rockin' Robots", "stopMoving() position: {X: %.1f, Y: %.1f, H: %.1f}", xLoc, yLoc, hLoc);
         leftFrontDrive.setPower(0);
         rightFrontDrive.setPower(0);
         leftBackDrive.setPower(0);
@@ -428,6 +427,8 @@ public class RockinBot {
     public void driveToPos(double xTarget, double yTarget, double hTarget,
                            double xyAccuracy, double hAccuracy, double maxDuration,
                            double maxDriveSpeed) {
+        RobotLog.vv("Rockin' Robots", "driveToPos() target: {X: %.1f, Y: %.1f, H: %.1f}, xyAccuracy: %.1f, hAccuracy: %.1f, maxDuration: %.1f, maxDriveSpeed: %.2f",
+                xTarget, yTarget, hTarget, xyAccuracy, hAccuracy, maxDuration, maxDriveSpeed);
         if (!getPinpointPosition()) {
             RobotLog.vv("Rockin' Robots", "driveToPos ABORT: initial Pinpoint read failed");
             return;

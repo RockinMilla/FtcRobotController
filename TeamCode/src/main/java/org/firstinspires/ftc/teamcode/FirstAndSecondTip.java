@@ -11,13 +11,12 @@ public class FirstAndSecondTip extends LinearOpMode {
         RockinBot r = new RockinBot(this);
 
         telemetry.addData("Autonomous Ready", "Shoot, then park");
-        telemetry.addData("Version", "v20261114-03");
+        telemetry.addData("Version", "v20261208-03");
         telemetry.update();
         waitForStart();
 
         // Start motors
         r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY, r.RIGHT_SHOOTER_VELOCITY);
-        r.setPValues(r.LEFT_PVALUE, r.RIGHT_PVALUE);
         sleep(3000); // let shooters get up to speed
 
         // Shoot 1st round: balls 1, 2, 3, & 4
@@ -28,35 +27,29 @@ public class FirstAndSecondTip extends LinearOpMode {
         r.triggerPower(0);
 
         // Collect balls from corner
-        r.driveToPos(0, -150, 0, 50, 5, 1); // Waypoint to get off the wall
-        r.driveToPos(800, -20, -85, 50,2, 3); // Move to collect balls
-        r.driveToPos(1100, 0, -85, 50, 2, 2, 0.5); // Collect them
+        r.driveToPos(1220, -240, 0, 50, 5, 2); // Waypoint to get off the wall
+        r.driveToPos(1260, -10, 0, 10, 2, 2, 0.5); // Collect the corner pollen
+        r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY-40, r.RIGHT_SHOOTER_VELOCITY-40);
+        sleep(700);
+
+        // Get the second tip
+        r.driveToPos(200, -2100, 180, 50, 5, 4, 0.7); // Waypoint to avoid the hive
+        r.setLumberjackDown();
+        r.driveToPos(-200, -2600, -174, 20, 1, 3, 0.5); // in front of flower
+        r.triggerPower(r.TRIGGER_POWER); // shoot the corner pollen
         sleep(500);
-
-        // Shoot 2nd round: balls 5, 6, 7, & 8
-        r.driveToPos(100, -2000, 180, 300, 5, 3); // Waypoint to avoid the hive
-        r.driveToPos(-200, -2650, 180, 200, 5, 2); // Waypoint to avoid the flower
-        r.driveToPos(-400, -2800, 180, 20, 1, 3, 0.5); // Go to new shooting position
-        r.shootSequence();
-
-        r.driveToPos(-80, -2350, -180, 20, 1, 2, 0.5); // get close
-        r.setLumberjackDown(); //down
-        sleep(400);
-        r.driveToPos(-80, -2700, 180, 20, 1, 2, 0.3); // collect balls
-        sleep(1300);
-        r.driveToPos(-80, -2350, -180, 20, 1, 2, 0.5); // move back
-        sleep(400);
-        r.setLumberjackUp(); //up
-
-        // Shoot 4th round: balls 9, 10, 11, & 12
-        r.driveToPos(-400, -2400, 180, 100, 3, 2); // Waypoint to avoid the flower
-        r.driveToPos(-400, -2800, 180, 20, 1, 3, 0.7); // Go to shooting position
-        r.shootSequence();
+        r.driveToPos(-200, -2750, -174, 20, 1, 2, 0.6); // pick up the flower pollen
+        sleep(1000);
+        r.driveToPos(-200, -2550, -174, 20, 1, 1); // pull pollen out of the flower
+        r.driveToPos(-200, -2750, -174, 20, 1, 1); // go forward to get the pollen
+        sleep(1000);
 
         // Park
-        r.driveToPos(-400, -2600, 180, 50, 1, 3);
-        r.driveToPos(200, -2400, 180, 50, 5, 3);
-        r.driveToPos(800, -2000, 180, 20, 2, 4, 0.5);
+        r.driveToPos(-200, -2600, -175, 50, 3, 2, 0.5);
+        r.setLumberjackUp();
+        r.triggerPower(0);
         r.intakePower(0);
+        r.driveToPos(200, -2200, 180, 100, 5, 2);
+        r.driveToPos(800, -1900, 180, 20, 2, 4, 0.5);
     }
 }

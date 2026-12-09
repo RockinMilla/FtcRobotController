@@ -24,9 +24,6 @@ public class RemoteControl extends LinearOpMode {
         double leftPValue = r.LEFT_PVALUE;
         double rightPValue = r.RIGHT_PVALUE;
 
-        r.setRightPValue(rightPValue);
-        r.setLeftPValue(leftPValue);
-
         // Wait for the game to start (driver presses PLAY)
         telemetry.addData("Remote Control Ready", "press PLAY");
         RobotLog.vv("Rockin' Robots", "Remote Control Ready");

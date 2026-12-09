@@ -20,7 +20,6 @@ public class BlueSecondTipOnly extends LinearOpMode {
 
         // Start motors
         r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY-60, r.RIGHT_SHOOTER_VELOCITY-60);
-        r.setPValues(r.LEFT_PVALUE, r.RIGHT_PVALUE);
         r.driveToPos(-250, -300, 15, 25, 5, 1, 0.6);
         r.setLumberjackDown();
 
