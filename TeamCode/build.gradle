@@ -1,3 +1,12 @@
+import com.android.build.api.instrumentation.AsmClassVisitorFactory
+import com.android.build.api.instrumentation.ClassContext
+import com.android.build.api.instrumentation.ClassData
+import com.android.build.api.instrumentation.InstrumentationParameters
+import com.android.build.api.instrumentation.InstrumentationScope
+import org.objectweb.asm.AnnotationVisitor
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.Opcodes
+
 apply plugin: 'com.android.application'
 
 //
@@ -27,6 +36,34 @@ buildscript {
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 apply plugin: 'org.team11260.fast-load-plugin'
+
+abstract class HideDashboardHardwareOpMode implements AsmClassVisitorFactory<InstrumentationParameters.None> {
+    @Override
+    boolean isInstrumentable(ClassData classData) {
+        return classData.className == 'com.acmerobotics.dashboard.hardware.HardwareOpMode'
+    }
+
+    @Override
+    ClassVisitor createClassVisitor(ClassContext classContext, ClassVisitor nextClassVisitor) {
+        return new ClassVisitor(Opcodes.ASM9, nextClassVisitor) {
+            @Override
+            AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
+                // Dashboard's suppressOpMode() does not cover its separate Hardware OpMode.
+                if (descriptor == 'Lcom/qualcomm/robotcore/eventloop/opmode/TeleOp;') {
+                    return null
+                }
+                return super.visitAnnotation(descriptor, visible)
+            }
+        }
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.instrumentation.transformClassesWith(
+                HideDashboardHardwareOpMode, InstrumentationScope.ALL) {}
+    }
+}
 
 android {
     namespace = 'org.firstinspires.ftc.teamcode'

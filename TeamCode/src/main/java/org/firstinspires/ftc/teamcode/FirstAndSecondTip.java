@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-@Autonomous(name="Two tips", group="Robot")
+@Autonomous(name="2 Two tips", group="Robot")
 public class FirstAndSecondTip extends LinearOpMode {
 
     @Override

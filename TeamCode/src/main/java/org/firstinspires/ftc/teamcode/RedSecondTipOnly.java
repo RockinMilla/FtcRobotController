@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 // so we can update them quickly and easily.
-@Autonomous(name="Red Second", group="Robot")
+@Autonomous(name="4 Red Second", group="Robot")
 public class RedSecondTipOnly extends LinearOpMode {
 
     @Override
