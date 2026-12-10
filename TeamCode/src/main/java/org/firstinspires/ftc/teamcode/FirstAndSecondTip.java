@@ -27,9 +27,9 @@ public class FirstAndSecondTip extends LinearOpMode {
         r.triggerPower(0);
 
         // Collect balls from corner
-        r.driveToPos(1220, -240, 0, 50, 5, 2); // Waypoint to get off the wall
-        r.driveToPos(1260, -10, 0, 10, 2, 2, 0.5); // Collect the corner pollen
-        r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY-40, r.RIGHT_SHOOTER_VELOCITY-40);
+        r.driveToPos(1220, -280, 0, 50, 5, 2, 0.6); // Waypoint to get off the wall
+        r.driveToPos(1230, 0, 10, 10, 2, 2); // Collect the corner pollen
+        r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY-30, r.RIGHT_SHOOTER_VELOCITY-30);
         sleep(700);
 
         // Get the second tip
@@ -37,12 +37,14 @@ public class FirstAndSecondTip extends LinearOpMode {
         r.setLumberjackDown();
         r.driveToPos(-200, -2600, -174, 20, 1, 3, 0.5); // in front of flower
         r.triggerPower(r.TRIGGER_POWER); // shoot the corner pollen
-        sleep(500);
-        r.driveToPos(-200, -2750, -174, 20, 1, 2, 0.6); // pick up the flower pollen
         sleep(1000);
+        r.driveToPos(-200, -2760, -174, 20, 1, 2); // pick up the flower pollen
+        sleep(1000);
+        r.triggerPower(0);
         r.driveToPos(-200, -2550, -174, 20, 1, 1); // pull pollen out of the flower
-        r.driveToPos(-200, -2750, -174, 20, 1, 1); // go forward to get the pollen
-        sleep(1000);
+        r.driveToPos(-200, -2760, -174, 20, 1, 1); // go forward to get the pollen
+        r.triggerPower(r.TRIGGER_POWER);
+        sleep(2000);
 
         // Park
         r.driveToPos(-200, -2600, -175, 50, 3, 2, 0.5);
