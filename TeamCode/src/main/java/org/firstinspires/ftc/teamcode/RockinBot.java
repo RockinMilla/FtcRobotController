@@ -11,7 +11,6 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.MotorControlAlgorithm;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
@@ -73,10 +72,8 @@ public class RockinBot {
 
     public final double LEFT_SHOOTER_VELOCITY = 1765;
     public final double RIGHT_SHOOTER_VELOCITY = 1765;
-    public final double LEFT_PVALUE = 8;
-    public final double RIGHT_PVALUE = 8;
-    private static final double LEFT_FVALUE = 11.7;
-    private static final double RIGHT_FVALUE = 11.9;
+    public final double LEFT_PVALUE = 60;
+    public final double RIGHT_PVALUE = 80;
     public final double TRIGGER_POWER = 1;
     public final double INTAKE_POWER = 0.8;
     // During runtime
@@ -134,8 +131,8 @@ public class RockinBot {
         rightShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //rightShooter.setDirection(DcMotor.Direction.REVERSE);
 
-        leftPidf = new PIDFCoefficients(LEFT_PVALUE, 0, 0, LEFT_FVALUE, MotorControlAlgorithm.PIDF);
-        rightPidf = new PIDFCoefficients(RIGHT_PVALUE, 0, 0, RIGHT_FVALUE, MotorControlAlgorithm.PIDF);
+        leftPidf = leftShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightPidf = rightShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
 
         setLeftPValue(LEFT_PVALUE);
         setRightPValue(RIGHT_PVALUE); // setting to default but it can get overwritten by other programs

@@ -32,6 +32,15 @@ If you are an Android Studio programmer, there are several ways to download this
 
 Once you have downloaded and uncompressed (if needed) your folder, you can use Android Studio to import the folder  ("Import project (Eclipse ADT, Gradle, etc.)").
 
+## Driver Station program list
+
+The FTC Dashboard **Enable/Disable Dashboard** OpMode is suppressed at Robot
+Controller startup. Dashboard functionality remains available; rebuild and
+deploy the Robot Controller app to apply this change to the Driver Station list.
+Dashboard 0.5.1 also supplies a separate **Hardware** TeleOp. The TeamCode build
+removes only that library class's `@TeleOp` annotation so it does not appear in
+the program list, without changing robot hardware configuration or other OpModes.
+
 ## Limelight AprilTag detection
 
 Connect the Limelight 3A to the Control Hub by USB and configure it with the
@@ -74,6 +83,8 @@ With the robot connected over USB, run `adb forward tcp:8001 tcp:8001` and open
 http://localhost:8001/ (not port 8000).
 The page shows left and right shooter graphs simultaneously, each with its own
 target and P value, and retains the original live-graph controls.
+Shooter P defaults are 60 (left) and 80 (right). Initialization reads each motor's
+existing PIDF coefficients and changes only P, preserving I, D, F, and the algorithm.
 The shared graph server keeps running between OpModes until the Robot Controller
 app exits or restarts. Starting the next OpMode reuses the same server and history.
 If an older build stops responding, deploy the updated code and restart the Robot
