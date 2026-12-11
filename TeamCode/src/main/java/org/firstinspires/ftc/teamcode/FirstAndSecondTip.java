@@ -16,7 +16,7 @@ public class FirstAndSecondTip extends LinearOpMode {
         waitForStart();
 
         // Start motors
-        r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY, r.RIGHT_SHOOTER_VELOCITY);
+        r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY+20, r.RIGHT_SHOOTER_VELOCITY+20);
         sleep(3000); // let shooters get up to speed
 
         // Shoot 1st round: balls 1, 2, 3, & 4
@@ -27,8 +27,11 @@ public class FirstAndSecondTip extends LinearOpMode {
         r.triggerPower(0);
 
         // Collect balls from corner
-        r.driveToPos(1220, -280, 0, 50, 5, 2, 0.6); // Waypoint to get off the wall
-        r.driveToPos(1230, 0, 10, 10, 2, 2); // Collect the corner pollen
+        r.driveToPos(1220, -300, 0, 50, 5, 2, 0.8); // Waypoint to get off the wall
+        r.driveToPos(1260, -300, 0, 10, 2, 1, 0.7); // Collect the corner pollen
+        r.driveToPos(1260, 0, -5, 10, 2, 1, 0.7); // Collect the corner pollen
+        r.driveToPos(1260, 0, 5, 10, 2, 1, 0.7); // Collect the corner pollen
+
         r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY-30, r.RIGHT_SHOOTER_VELOCITY-30);
         sleep(700);
 
