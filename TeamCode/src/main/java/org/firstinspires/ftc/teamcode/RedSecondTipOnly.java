@@ -20,7 +20,7 @@ public class RedSecondTipOnly extends LinearOpMode {
 
         // Start motors
         r.shooterVelocity(r.LEFT_SHOOTER_VELOCITY, r.RIGHT_SHOOTER_VELOCITY);
-        r.setPValues(r.LEFT_PVALUE, r.RIGHT_PVALUE);
+        r.setPIDFValues(8, 8, 11.7, 11.9);
         sleep(3000); // let shooters get up to speed
 
         boolean hiveTipped = r.waitForRedAprilTag(15); // wait for other team to tip the hive

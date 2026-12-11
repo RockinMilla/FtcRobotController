@@ -10,6 +10,7 @@ public class BlueSecondTipOnly extends LinearOpMode {
     @Override
     public void runOpMode() {
         RockinBot r = new RockinBot(this);
+        r.setPIDFValues(8, 8, 11.7, 11.9);
 
         r.initializeLimelight();  
         telemetry.addData("Autonomous Ready", "Shoot twice, then park");

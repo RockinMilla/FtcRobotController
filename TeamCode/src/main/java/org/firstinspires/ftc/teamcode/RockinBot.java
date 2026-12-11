@@ -11,6 +11,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.MotorControlAlgorithm;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoController;
@@ -133,9 +134,7 @@ public class RockinBot {
 
         leftPidf = leftShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
         rightPidf = rightShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER);
-
-        setLeftPValue(LEFT_PVALUE);
-        setRightPValue(RIGHT_PVALUE); // setting to default but it can get overwritten by other programs
+        setPValues(LEFT_PVALUE, RIGHT_PVALUE);
 
         trigger = o.hardwareMap.get(DcMotorEx.class, "trigger");
         trigger.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -295,6 +294,12 @@ public class RockinBot {
     public void setPValues(double leftPValue, double rightPValue){
         setLeftPValue(leftPValue);
         setRightPValue(rightPValue);
+    }
+
+    public void setPIDFValues(double leftPValue, double rightPValue, double leftFValue, double rightFValue) {
+        leftPidf = new PIDFCoefficients(leftPValue, 0, 0, leftFValue, MotorControlAlgorithm.PIDF);
+        rightPidf = new PIDFCoefficients(rightPValue, 0, 0, rightFValue, MotorControlAlgorithm.PIDF);
+        setPValues(leftPValue, rightPValue);
     }
 
     public void setLumberjackPositions(double leftPosition, double rightPosition) {

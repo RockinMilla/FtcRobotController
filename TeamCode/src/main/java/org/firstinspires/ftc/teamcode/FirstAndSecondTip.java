@@ -9,6 +9,7 @@ public class FirstAndSecondTip extends LinearOpMode {
     @Override
     public void runOpMode() {
         RockinBot r = new RockinBot(this);
+        r.setPIDFValues(8, 8, 11.7, 11.9);
 
         telemetry.addData("Autonomous Ready", "Shoot, then park");
         telemetry.addData("Version", "v20261208-03");
