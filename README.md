@@ -54,8 +54,8 @@ on normal completion.
 
 Other OpModes can call `r.initializeLimelight()`, then `r.hasAprilTag()` to check
 whether any AprilTag is visible, and `r.stopLimelight()` when finished.
-**Red Second Tip Auto** duplicates **Blue Second Tip Auto**, but waits for a red
-AprilTag (IDs 30-37) instead of a blue AprilTag before starting the same sequence.
+**3 Second Only** calls `r.waitForSecondAprilTag(15)` to wait for any second-tip
+tag with ID 30, 31, 32, 33, 38, 39, 40, or 41. Any one of these IDs satisfies the wait.
 Use `r.hasRedAprilTag()` for IDs 30-37 or `r.hasBlueAprilTag()` for IDs 38-45
 (inclusive) to check visibility without waiting.
 Call `r.waitForAprilTag()` to wait until any AprilTag appears.
@@ -66,10 +66,11 @@ Pass a maximum wait in seconds, such as `r.waitForRedAprilTag(15)` or
 `r.waitForBlueAprilTag(15)`, to also return when that time has elapsed.
 The timeout starts when the method is called. Zero returns immediately;
 negative or NaN timeouts throw an error.
-The red and blue wait methods return true on detection or false on timeout or
-STOP. **Blue Second Tip Auto** and **Red Second Tip Auto** use this result to
-skip both shooting rounds and flower collection on their 15-second wait timeout,
-stop the shooters, and follow their normal parking route.
+`r.waitForSecondAprilTag()` uses the same default 30-second timeout.
+The red, blue, and second-tip wait methods return true on detection or false on
+timeout or STOP. **3 Second Only** uses this result to skip both shooting rounds
+and flower collection on its 15-second wait timeout, stop the shooters, and follow
+its normal parking route.
 The check returns false for missing, invalid, or more than 250 ms old results,
 results from another pipeline, or results without fiducial detections. It throws
 if initialization has not been called; hardware configuration and pipeline
@@ -83,8 +84,11 @@ With the robot connected over USB, run `adb forward tcp:8001 tcp:8001` and open
 http://localhost:8001/ (not port 8000).
 The page shows left and right shooter graphs simultaneously, each with its own
 target and P value, and retains the original live-graph controls.
-Shooter P defaults are 60 (left) and 80 (right). Initialization reads each motor's
-existing PIDF coefficients and changes only P, preserving I, D, F, and the algorithm.
+`RockinBot` initializes P=60 (left) and P=80 (right), preserving each motor's existing
+I, D, F, and algorithm. Remote Control keeps those defaults. Each autonomous program
+explicitly calls `setPIDFValues(8, 8, 11.7, 11.9)` after initialization to override
+both shooter P values to 8, F to 11.7 (left) and 11.9 (right), I=D=0, and the
+algorithm to PIDF.
 The shared graph server keeps running between OpModes until the Robot Controller
 app exits or restarts. Starting the next OpMode reuses the same server and history.
 If an older build stops responding, deploy the updated code and restart the Robot

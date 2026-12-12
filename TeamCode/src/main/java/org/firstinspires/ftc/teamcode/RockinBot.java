@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import java.util.function.IntPredicate;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 
 // All the things that we use and borrow
@@ -172,6 +174,10 @@ public class RockinBot {
     }
 
     private boolean hasAprilTag(int minId, int maxId) {
+        return hasAprilTag(id -> id >= minId && id <= maxId);
+    }
+
+    private boolean hasAprilTag(IntPredicate matchesId) {
         if (limelight == null) {
             throw new IllegalStateException("Call initializeLimelight() before hasAprilTag()");
         }
@@ -185,7 +191,7 @@ public class RockinBot {
         }
         for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
             int id = fiducial.getFiducialId();
-            if (id >= minId && id <= maxId) {
+            if (matchesId.test(id)) {
                 return true;
             }
         }
@@ -212,14 +218,26 @@ public class RockinBot {
         return waitForAprilTag(38, 45, maxTimeoutSeconds);
     }
 
+    public boolean waitForSecondAprilTag() {
+        return waitForSecondAprilTag(30);
+    }
+
+    public boolean waitForSecondAprilTag(double maxTimeoutSeconds) {
+        return waitForAprilTag(id -> (id >= 30 && id <= 33) || (id >= 38 && id <= 41), maxTimeoutSeconds);
+    }
+
     private boolean waitForAprilTag(int minId, int maxId, double maxTimeoutSeconds) {
+        return waitForAprilTag(id -> id >= minId && id <= maxId, maxTimeoutSeconds);
+    }
+
+    private boolean waitForAprilTag(IntPredicate matchesId, double maxTimeoutSeconds) {
         if (Double.isNaN(maxTimeoutSeconds) || maxTimeoutSeconds < 0) {
             throw new IllegalArgumentException("AprilTag timeout must be non-negative");
         }
         runtime.reset();
         while (!o.isStopRequested()
                 && runtime.seconds() < maxTimeoutSeconds) {
-            if (hasAprilTag(minId, maxId)) {
+            if (hasAprilTag(matchesId)) {
                 return true;
             }
             o.idle();
