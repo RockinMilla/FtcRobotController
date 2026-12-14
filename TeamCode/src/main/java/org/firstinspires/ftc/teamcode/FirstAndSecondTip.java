@@ -12,7 +12,7 @@ public class FirstAndSecondTip extends LinearOpMode {
         r.setPIDFValues(8, 8, 11.7, 11.9);
 
         telemetry.addData("Autonomous Ready", "Shoot, then park");
-        telemetry.addData("Version", "v20261208-03");
+        telemetry.addData("Version", "v20261212-03");
         telemetry.update();
         waitForStart();
 
@@ -39,7 +39,9 @@ public class FirstAndSecondTip extends LinearOpMode {
         // Get the second tip
         r.driveToPos(200, -2100, 180, 50, 5, 4, 0.7); // Waypoint to avoid the hive
         r.setLumberjackDown();
-        r.driveToPos(-200, -2600, -174, 20, 1, 3, 0.5); // in front of flower
+        r.driveToPos(-200, -2520, -174, 20, 1, 3, 0.5); // in front of flower
+        sleep(200);
+        r.driveToPos(-200, -2580, -174, 10, 1, 1, 0.5); // shooting position
         r.triggerPower(r.TRIGGER_POWER); // shoot the corner pollen
         sleep(1000);
         r.driveToPos(-200, -2760, -174, 20, 1, 2); // pick up the flower pollen
