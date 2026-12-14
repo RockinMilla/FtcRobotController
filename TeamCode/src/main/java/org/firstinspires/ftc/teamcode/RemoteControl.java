@@ -13,9 +13,7 @@ public class RemoteControl extends LinearOpMode {
 
     //Op mode runs when the robot runs. It runs the whole time.
     public void runOpMode() {
-        // Create a LinearOpModeVariable and pass it to the RockinBot constructor
-        LinearOpMode o = this;
-        RockinBot r = new RockinBot(o);
+        RockinBot r = new RockinBot(this);
 
         double intakePower = r.INTAKE_POWER;
         double triggerPower = r.TRIGGER_POWER;
@@ -67,7 +65,7 @@ public class RemoteControl extends LinearOpMode {
                 r.setLumberjackDown();
             }
             if (gamepad1.dpad_right) { //up
-                r.setLumberjackUp(); //Needs to be changed once we have wheels
+                r.setLumberjackUp();
             }
 
             // Gamepad2 stuff - find good values for trigger, pValue, and intake
@@ -79,13 +77,11 @@ public class RemoteControl extends LinearOpMode {
                 rightPValue = rightPValue + 2;
                 r.adjustRightPValue(2);
             }
-            if(gamepad2.dpadUpWasReleased())
-            {
+            if(gamepad2.dpadUpWasReleased()) {
                 leftPValue = leftPValue + 2;
                 r.adjustLeftPValue(2);
             }
-            if(gamepad2.dpadDownWasReleased())
-            {
+            if(gamepad2.dpadDownWasReleased()) {
                 leftPValue = leftPValue - 2;
                 r.adjustLeftPValue(-2);
             }
@@ -107,21 +103,18 @@ public class RemoteControl extends LinearOpMode {
                 r.shooterVelocity(leftShooterVelocity, rightShooterVelocity);
             }
 
-            if (gamepad2.rightBumperWasReleased()){
+            if (gamepad2.rightBumperWasReleased()) {
                 intakePower = Math.min(1, intakePower + 0.05);
                 r.intakePower(intakePower);
             }
-            if (gamepad2.leftBumperWasReleased()){
+            if (gamepad2.leftBumperWasReleased()) {
                 intakePower = Math.max(-1, intakePower - 0.05);
                 r.intakePower(intakePower);
             }
-
-            // every loop
-            
+         
             velocityGraph.record(r.getLeftShooterVelocity(), r.getRightShooterVelocity(),
                     leftShooterVelocity, rightShooterVelocity, leftPValue, rightPValue);
             
-
             // Show the elapsed game time and wheel power, but only every half-second.
             if (telemetryTimer.seconds() >= 0.5) {
                 telemetry.addData("Trigger power setting", "%.0f%%", triggerPower * 100);
@@ -131,6 +124,5 @@ public class RemoteControl extends LinearOpMode {
             }
             idle();
         }
-        //r.releaseLumberjacks();
     }
 }

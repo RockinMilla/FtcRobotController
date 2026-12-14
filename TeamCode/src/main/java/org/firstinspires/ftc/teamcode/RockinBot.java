@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode;
-
 import java.util.function.IntPredicate;
-
-import com.acmerobotics.dashboard.FtcDashboard;
 
 // All the things that we use and borrow
 import static android.os.SystemClock.sleep;
@@ -16,28 +13,18 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.MotorControlAlgorithm;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.hardware.ServoController;
-import com.qualcomm.robotcore.hardware.ServoControllerEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
-
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
-
-//These are for FTC Dashboard. However, we may be missing an import or two
-// import com.qualcomm.robotcore.hardware.IMU;
-// import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-// import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
-// import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class RockinBot {
     // Motors and sensors
     private LinearOpMode o;
     private DcMotorEx intake = null;
     private Pose2D pos;
-    // private Pose3D botPose;
     private double xLoc = 0;
     private double yLoc = 0;
     private double hLoc = 0;
@@ -68,8 +55,6 @@ public class RockinBot {
     double leftShooterSpeed = 1.0;
     double rightShooterSpeed = 1.0;
     double intakePower = 1.0;
-    // These do NOT affect anything, but leave them as is! See notes in RemoteControlShooter for more information
-    // These should be affecting RC, but they do not, and we fear that if we change them, everything will explode
     final ElapsedTime runtime = new ElapsedTime();
     final ElapsedTime pinpointTime = new ElapsedTime();
 
@@ -79,7 +64,6 @@ public class RockinBot {
     public final double RIGHT_PVALUE = 80;
     public final double TRIGGER_POWER = 1;
     public final double INTAKE_POWER = 0.8;
-    // During runtime
 
     public RockinBot(LinearOpMode opMode) {
         o = opMode;
@@ -114,9 +98,7 @@ public class RockinBot {
         odo.setEncoderDirections(
                 GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        odo.setEncoderResolution(
-                GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-
+        odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         odo.resetPosAndIMU();
         odo.update();
 
@@ -144,10 +126,6 @@ public class RockinBot {
 
         lumberjackLeft = o.hardwareMap.get(Servo.class, "lumberjackLeft");
         lumberjackRight = o.hardwareMap.get(Servo.class, "lumberjackRight");
-
-        // RevHubOrientationOnRobot revHubOrientationOnRobot = new RevHubOrientationOnRobot(
-        //         RevHubOrientationOnRobot.LogoFacingDirection.UP,
-        //         RevHubOrientationOnRobot.UsbFacingDirection.RIGHT);
 
         RobotLog.vv("Rockin' Robots", "Hardware Initialized");
     }
@@ -355,7 +333,7 @@ public class RockinBot {
     */
 
     public void shooterVelocity(double lVel, double rVel) {
-        RobotLog.vv("Rockin' Robots", "shooterPower(%.2f)", lVel, rVel);
+        RobotLog.vv("Rockin' Robots", "shooterPower(%.2f, %.2f)", lVel, rVel);
 
         leftShooterSpeed = lVel;
         rightShooterSpeed = rVel;
@@ -541,16 +519,11 @@ public class RockinBot {
         sleep(200);
     }
 
-    private boolean inBand(double actual, double lower, double upper) {
-        return actual >= lower && actual <= upper;
-    }
-
     public void printDataOnScreen() {
-
         intakeCurrent = intake.getCurrent(CurrentUnit.MILLIAMPS);
-
         rightShooterPower = rightShooter.getCurrent(CurrentUnit.MILLIAMPS);
         leftShooterPower = leftShooter.getCurrent(CurrentUnit.MILLIAMPS);
+
         o.telemetry.addData("Left shooter speed and Power", "%.2f, %.0f mA", leftShooterSpeed, leftShooterPower);
         o.telemetry.addData("Right shooter speed and Power", "%.2f, %.0f mA", rightShooterSpeed, rightShooterPower);
         o.telemetry.addData("Intake power and current", "%.2f, %.0f mA", intakePower, intakeCurrent);
@@ -561,20 +534,7 @@ public class RockinBot {
         o.telemetry.addData("Right P value", "%.2f", rightShooter.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER).p);
         o.telemetry.addData("Lumberjack Left position", "%.2f", lumberjackLeft.getPosition());
         o.telemetry.addData("Lumberjack Right position", "%.2f", lumberjackRight.getPosition());
-        // loop();
 
         o.telemetry.update();
-
-        /*
-        These are also for FTC Dashboard
-        dashboardTelemetry = dashboard.getTelemetry();
-        dashboardTelemetry.addData("Left Launcher:", leftLauncherVelocity);
-        dashboardTelemetry.addData("Right Launcher:", rightLauncherVelocity);
-        dashboardTelemetry.addData("Intake current", intakeCurrent);
-        dashboardTelemetry.addData("Left Front Wheel", leftFrontPower);
-        dashboardTelemetry.addData("Right Front Wheel", rightFrontPower);
-        dashboardTelemetry.addData("Left Back Wheel", leftBackPower);
-        dashboardTelemetry.addData("Right Back Wheel", rightBackPower);
-        dashboardTelemetry.update();*/
     }
 }
