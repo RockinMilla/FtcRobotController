@@ -14,7 +14,6 @@ public class SecondTipOnly extends LinearOpMode {
 
         telemetry.addData("Autonomous Ready", "Shoot twice, then park");
         telemetry.addData("Version", "v20261207-05");
-        telemetry.addData("AprilTag visible", r.hasAprilTag());
         telemetry.update();
         waitForStart();
 
@@ -52,6 +51,5 @@ public class SecondTipOnly extends LinearOpMode {
         r.driveToPos(-400, -360, 0, 200, 5, 1);
         r.setLumberjackUp();
         r.driveToPos(-1150, -360, 0, 50, 2, 4, 0.7);
-        r.stopLimelight();
     }
 }
