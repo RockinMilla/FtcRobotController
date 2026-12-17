@@ -14,7 +14,16 @@ public class RemoteControl extends LinearOpMode {
     //Op mode runs when the robot runs. It runs the whole time.
     public void runOpMode() {
         RockinBot r = new RockinBot(this);
+        try {
+            r.initializeLimelight();
+            runControls(r);
+        } finally {
+            r.stopLimelight();
+        }
+    }
+    //left shooter 1735 at
 
+    private void runControls(RockinBot r) {
         double intakePower = r.INTAKE_POWER;
         double triggerPower = r.TRIGGER_POWER;
         double leftShooterVelocity = r.LEFT_SHOOTER_VELOCITY;
@@ -25,10 +34,19 @@ public class RemoteControl extends LinearOpMode {
         // Wait for the game to start (driver presses PLAY)
         telemetry.addData("Remote Control Ready", "press PLAY");
         RobotLog.vv("Rockin' Robots", "Remote Control Ready");
-        telemetry.addData("This code was last updated", "11/5/2026, 6:11 pm"); // Todo: Update this date when the code is updated
+        telemetry.addData("This code was last updated", "12/16/2026, 4:14 pm"); // Todo: Update this date when the code is updated
         telemetry.update();
 
+        while (opModeInInit()) {
+            telemetry.addData("Remote Control Ready", "press PLAY");
+            r.printAprilTagDataOnScreen();
+            telemetry.update();
+            idle();
+        }
         waitForStart();
+        if (isStopRequested()) {
+            return;
+        }
         r.intakePower(intakePower);
         r.shooterVelocity(leftShooterVelocity, rightShooterVelocity);
         ElapsedTime telemetryTimer = new ElapsedTime();
@@ -119,6 +137,7 @@ public class RemoteControl extends LinearOpMode {
             if (telemetryTimer.seconds() >= 0.5) {
                 telemetry.addData("Trigger power setting", "%.0f%%", triggerPower * 100);
                 telemetry.addData("Intake power setting", "%.0f%%", intakePower * 100);
+                r.printAprilTagDataOnScreen();
                 r.printDataOnScreen();
                 telemetryTimer.reset();
             }

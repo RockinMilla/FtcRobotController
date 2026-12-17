@@ -19,6 +19,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 public class RockinBot {
     // Motors and sensors
@@ -156,15 +158,8 @@ public class RockinBot {
     }
 
     private boolean hasAprilTag(IntPredicate matchesId) {
-        if (limelight == null) {
-            throw new IllegalStateException("Call initializeLimelight() before hasAprilTag()");
-        }
-        LLResult result = limelight.getLatestResult();
-        if (!limelight.isRunning()
-                || result == null
-                || !result.isValid()
-                || result.getPipelineIndex() != APRILTAG_PIPELINE
-                || !(result.getStaleness() <= LIMELIGHT_MAX_STALENESS_MS)) {
+        LLResult result = getAprilTagResult();
+        if (result == null) {
             return false;
         }
         for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
@@ -174,6 +169,47 @@ public class RockinBot {
             }
         }
         return false;
+    }
+
+    private LLResult getAprilTagResult() {
+        if (limelight == null) {
+            throw new IllegalStateException("Call initializeLimelight() before reading AprilTags");
+        }
+        LLResult result = limelight.getLatestResult();
+        if (!limelight.isRunning()
+                || result == null
+                || !result.isValid()
+                || result.getPipelineIndex() != APRILTAG_PIPELINE
+                || !(result.getStaleness() <= LIMELIGHT_MAX_STALENESS_MS)) {
+            return null;
+        }
+        return result;
+    }
+
+    public void printAprilTagDataOnScreen() {
+        LLResult result = getAprilTagResult();
+        boolean visible = result != null && !result.getFiducialResults().isEmpty();
+        o.telemetry.addData("AprilTag visible", visible);
+        if (!visible) {
+            o.telemetry.addData("AprilTag distance", "N/A - no fresh tag detected");
+            return;
+        }
+        for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
+            String caption = "AprilTag " + fiducial.getFiducialId() + " distance";
+            Pose3D pose = fiducial.getTargetPoseCameraSpace();
+            if (pose == null) {
+                o.telemetry.addData(caption, "N/A - enable Full 3D in pipeline 0");
+                continue;
+            }
+            Position position = pose.getPosition().toUnit(DistanceUnit.METER);
+            double distance = Math.hypot(Math.hypot(position.x, position.y), position.z);
+            if (!Double.isFinite(distance) || distance <= 0) {
+                o.telemetry.addData(caption, "N/A - invalid 3D pose; check pipeline 0");
+                continue;
+            }
+            o.telemetry.addData(caption, "%.2f m (%.1f in)", distance,
+                    DistanceUnit.INCH.fromMeters(distance));
+        }
     }
 
     public void waitForAprilTag() {

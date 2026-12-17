@@ -76,6 +76,23 @@ results from another pipeline, or results without fiducial detections. It throws
 if initialization has not been called; hardware configuration and pipeline
 selection errors are surfaced during initialization.
 
+**Remote Control** starts the Limelight during INIT and displays **AprilTag
+visible** on the Driver Station during INIT and PLAY. Each visible tag has a
+distance row labeled with its ID, in meters and inches. This is the straight-line
+3D distance from the camera to the tag, not the robot's distance along the floor.
+Enable **Full 3D** in AprilTag pipeline 0 and configure the correct tag size for
+distance readings. Missing or invalid poses show an explicit N/A message;
+missing or stale detections show visibility as false and distance as N/A.
+Telemetry refreshes every half-second during PLAY without changing any controls.
+Camera polling stops when the OpMode exits, including STOP during INIT.
+Other OpModes can call `r.printAprilTagDataOnScreen()` after initialization,
+then `telemetry.update()` to send visibility and distance to the Driver Station.
+
+## Autonomous drive-to-position control
+
+`driveToPos(...)` retains its 0.15 minimum-power boost when the largest wheel
+command is between 0.001 and 0.15, because lower power does not move the robot.
+
 ## Live Shooter Velocity Graph
 
 After deploying this code, INIT **Second Tip Auto** or PLAY **Remote Control**
