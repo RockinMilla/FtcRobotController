@@ -51,81 +51,79 @@ and starts the Limelight automatically as part of `initializeVars()`.
 Every OpMode using RockinBot therefore requires `color1`, `color2`, and
 `limelight` in the Robot Configuration; no separate initialization calls are needed.
 
-**Second Tip Auto** initializes and starts the camera during INIT. Driver Station
-telemetry displays an initial **AprilTag visible** reading. The existing driving
-and shooting sequence does not depend on tag visibility. Camera polling stops
-on normal completion.
-
 Other OpModes can call `r.hasAprilTag()` immediately after constructing RockinBot
-to check whether any AprilTag is visible, and `r.stopLimelight()` when finished.
+to check whether any AprilTag is visible.
 **3 Second Only** calls `r.waitForSecondAprilTag(15)` to wait for any second-tip
 tag with ID 30, 31, 32, 33, 38, 39, 40, or 41. Any one of these IDs satisfies the wait.
-Use `r.hasRedAprilTag()` for IDs 30-37 or `r.hasBlueAprilTag()` for IDs 38-45
-(inclusive) to check visibility without waiting.
-Call `r.waitForAprilTag()` to wait until any AprilTag appears.
-Use `r.waitForRedAprilTag()` or `r.waitForBlueAprilTag()` to wait for the
-corresponding ID range. Each wait returns when a matching tag is detected,
-STOP is requested, or the default 30-second timeout expires.
-Pass a maximum wait in seconds, such as `r.waitForRedAprilTag(15)` or
-`r.waitForBlueAprilTag(15)`, to also return when that time has elapsed.
+`waitForSecondAprilTag(seconds)` returns true when one of those IDs is detected,
+or false when STOP is requested or the supplied timeout expires.
 The timeout starts when the method is called. Zero returns immediately;
 negative or NaN timeouts throw an error.
-`r.waitForSecondAprilTag()` uses the same default 30-second timeout.
-The red, blue, and second-tip wait methods return true on detection or false on
-timeout or STOP. **3 Second Only** uses this result to skip both shooting rounds
+**3 Second Only** uses this result to skip both shooting rounds
 and flower collection on its 15-second wait timeout, stop the shooters, and follow
 its normal parking route.
 The check returns false for missing, invalid, or more than 250 ms old results,
-results from another pipeline, or results without fiducial detections. It throws
-if initialization has not been called; hardware configuration and pipeline
-selection errors are surfaced during initialization.
+results from another pipeline, or results without fiducial detections.
+Hardware configuration and pipeline selection errors are surfaced during initialization.
 
-**Remote Control** starts the Limelight during INIT and displays **AprilTag
-visible** on the Driver Station during INIT and PLAY. Each visible tag has a
+`r.printAprilTagDataOnScreen()` adds **AprilTag visible** and distance telemetry
+for every detected tag. Each visible tag has a
 distance row labeled with its ID, in meters and inches. This is the straight-line
 3D distance from the camera to the tag, not the robot's distance along the floor.
 Enable **Full 3D** in AprilTag pipeline 0 and configure the correct tag size for
 distance readings. Missing or invalid poses show an explicit N/A message;
 missing or stale detections show visibility as false and distance as N/A.
-Telemetry refreshes every half-second during PLAY without changing any controls.
-Remote Control does not explicitly stop Limelight polling when it exits.
-Other OpModes can call `r.printAprilTagDataOnScreen()` after initialization,
-then `telemetry.update()` to send visibility and distance to the Driver Station.
+Call `telemetry.update()` afterward to send visibility and distance to the
+Driver Station. `printDataOnScreen()` includes this information before its
+telemetry update, so Remote Control displays it along with the other robot data.
 
 ## Remote Control ball rejection
 
 Configure two REV color sensors as `color1` and `color2` in the Robot
 Configuration. RockinBot initializes them automatically along with the other
 robot hardware; automatic ball rejection still runs only when the OpMode calls
-`redBlueDetected(...)`.
-`RockinBot.hasBallDetected()` reports whether either sensor sees red or blue.
-`RockinBot.redBlueDetected(intakeEnabled)` handles the 0.7-second timer and
+`redBlueDetected()`.
+Color detection uses two functions: `RockinBot.hasBallDetected()` reads both
+sensors and returns true if either sees red or blue; the shared private
+`detectBallColor(...)` helper contains the color rules and returns `"RED"`,
+`"BLUE"`, or `"NONE"` for a reading. The readings and detected colors remain
+available to telemetry.
+`RockinBot.redBlueDetected()` handles the 0.7-second timer and
 clear-before-retrigger state, returning true while ejection should be active.
-Remote Control only uses an intake if/else: if that helper returns true, it calls
-`r.intakePower(-1)`; otherwise it applies the normal requested intake setting.
-Passing false cancels ejection and prevents a stopped intake from starting.
-The previous requested setting resumes afterward; driver changes made
-during ejection become the new setting to resume. Driving and shooter controls
+Remote Control uses the helper to select reverse intake power when no manual
+intake button is held. Driving and shooter controls
 remain responsive because this feature uses a timer, not a blocking sleep.
 Both sensors must read clear after ejection before another ejection can start.
-The gamepad1 cross button immediately stops the intake and cancels ejection;
-a stopped intake does not automatically start when a ball is detected.
-STOP also stops the intake. Driver Station telemetry shows each sensor's detected
-color and whether automatic ejection is active.
+The helper only returns whether ejection should be active; it does not command
+the motor or remember a driver's stop setting.
+`RockinBot.printDataOnScreen()` displays the cached detected colors, RGB readings,
+and automatic-ejection state without reading the sensors or advancing the timer.
+Readings remain unchanged while manual intake buttons bypass detection.
 
 Both REV Color Sensor V3 sensors use software gain 4.0 to amplify dim readings.
-Color detection uses normalized RGB: red or blue must be at least 0.0011 and
-greater than both other channels by a factor of 1.5. Driver Station sensor rows
-include normalized R/G/B values during INIT and PLAY for calibration.
+Keep both sensors clear of balls when pressing INIT. Initialization averages
+ten readings per sensor over about 0.2 seconds to record separate empty-intake
+baselines. Calibration requires nonzero red, green, and blue readings on both
+sensors; otherwise initialization reports an error.
+Detection compares each reading's red/green and blue/green ratios with that
+sensor's baseline ratios. A color must increase by at least 20%
+(`BALL_COLOR_INCREASE = 1.2`) and increase more than the other color.
+This rejects proportional brightness changes and distinguishes the supplied
+empty, red, blue, and yellow samples. It does not compensate for changes in the
+color of the lighting; INIT again with an empty intake after such changes.
+Driver Station sensor rows
+include normalized R/G/B values whenever `printDataOnScreen()` is called
+(during PLAY in Remote Control).
 These settings do not guarantee a detection range; software gain does not
 increase the light reaching the sensor or distinguish a ball from a similarly
 colored background.
-For calibration, INIT Remote Control without pressing PLAY so the intake and
-shooters remain stopped. Record each sensor's displayed R/G/B values with the
+For calibration, use a motor-disabled test setup that calls `hasBallDetected()`
+before `printDataOnScreen()`;
+Remote Control starts the intake and shooters on PLAY. Record each sensor's R/G/B values with the
 intake empty, a red ball three inches from the sensor face, and a blue ball at
 the same distance, under unchanged lighting. Check other ball colors as well.
 Repeat at any greater required distance. Adjust
-`BALL_COLOR_GAIN`, `BALL_COLOR_MIN_INTENSITY`, and `BALL_COLOR_DOMINANCE` in
+`BALL_COLOR_GAIN` and `BALL_COLOR_INCREASE` in
 RockinBot using those readings. If either ball cannot be distinguished reliably
 from the background, improve illumination or sensor placement rather than
 continuing to lower the threshold.

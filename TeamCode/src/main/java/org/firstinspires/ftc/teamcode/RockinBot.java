@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode;
-import java.util.function.IntPredicate;
 
 // All the things that we use and borrow
 import static android.os.SystemClock.sleep;
@@ -25,61 +24,68 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 
 public class RockinBot {
-    // Motors and sensors
     private LinearOpMode o;
-    private DcMotorEx intake = null;
-    private NormalizedColorSensor color1;
-    private NormalizedColorSensor color2;
-    private NormalizedRGBA color1Reading;
-    private NormalizedRGBA color2Reading;
-    private String color1Detected = "NONE";
-    private String color2Detected = "NONE";
-    private static final float BALL_COLOR_GAIN = 4.0f;
-    private static final float BALL_COLOR_MIN_INTENSITY = 0.0011f;
-    private static final float BALL_COLOR_DOMINANCE = 1.5f;
-    private final ElapsedTime ballEjectTimer = new ElapsedTime();
-    private boolean ballEjecting;
-    private boolean ballEjectArmed = true;
-    private Pose2D pos;
-    private double xLoc = 0;
-    private double yLoc = 0;
-    private double hLoc = 0;
-    private DcMotorEx leftShooter = null;
-    private DcMotorEx rightShooter = null;
-    private PIDFCoefficients leftPidf = null;
-    private PIDFCoefficients rightPidf = null;
+    final ElapsedTime runtime = new ElapsedTime();
+
+    // Drive motors and power settings
     private DcMotor leftFrontDrive = null;
     private DcMotor leftBackDrive = null;
     private DcMotor rightFrontDrive = null;
     private DcMotor rightBackDrive = null;
-    private DcMotor trigger = null;
-    private Servo lumberjackLeft = null;
-    private Servo lumberjackRight = null;
-    private Limelight3A limelight;
-    private static final int APRILTAG_PIPELINE = 0;
-    private static final long LIMELIGHT_MAX_STALENESS_MS = 250;
-    public GoBildaPinpointDriver odo = null;
     private double leftFrontPower = 0;
     private double rightFrontPower = 0;
     private double leftBackPower = 0;
     private double rightBackPower = 0;
-    private double intakeCurrent = 0;
-    private double leftShooterPower = 0;
-    private double rightShooterPower = 0;
-    private double max = 0;
-    private double triggerPower = 0;
-    double leftShooterSpeed = 1.0;
-    double rightShooterSpeed = 1.0;
-    double intakePower = 1.0;
-    final ElapsedTime runtime = new ElapsedTime();
-    final ElapsedTime pinpointTime = new ElapsedTime();
 
+    // Odometry position
+    public GoBildaPinpointDriver odo = null;
+    private double xLoc = 0;
+    private double yLoc = 0;
+    private double hLoc = 0;
+
+    // Shooters
     public final double LEFT_SHOOTER_VELOCITY = 1765;
     public final double RIGHT_SHOOTER_VELOCITY = 1765;
     public final double LEFT_PVALUE = 60;
     public final double RIGHT_PVALUE = 80;
-    public final double TRIGGER_POWER = 1;
+    private DcMotorEx leftShooter = null;
+    private DcMotorEx rightShooter = null;
+    private PIDFCoefficients leftPidf = null;
+    private PIDFCoefficients rightPidf = null;
+    double leftShooterSpeed = 1.0;
+    double rightShooterSpeed = 1.0;
+
+    // Intake and trigger motors
     public final double INTAKE_POWER = 0.8;
+    public final double TRIGGER_POWER = 1;
+    private DcMotorEx intake = null;
+    private DcMotor trigger = null;
+    double intakePower = 1.0;
+    private double triggerPower = 0;
+
+    // Color sensors
+    private static final float BALL_COLOR_GAIN = 4.0f;
+    private static final float BALL_COLOR_INCREASE = 1.2f;
+    private NormalizedColorSensor color1;
+    private NormalizedColorSensor color2;
+    private NormalizedRGBA color1Reading;
+    private NormalizedRGBA color2Reading;
+    private NormalizedRGBA color1Baseline;
+    private NormalizedRGBA color2Baseline;
+    private String color1Detected = "NONE";
+    private String color2Detected = "NONE";
+    private final ElapsedTime ballEjectTimer = new ElapsedTime();
+    private boolean ballEjecting;
+    private boolean ballEjectArmed = true;
+
+    // Lumberjack servos
+    private Servo lumberjackLeft = null;
+    private Servo lumberjackRight = null;
+
+    // Limelight AprilTag
+    private static final int APRILTAG_PIPELINE = 0;
+    private static final long LIMELIGHT_MAX_STALENESS_MS = 250;
+    private Limelight3A limelight;
 
     public RockinBot(LinearOpMode opMode) {
         o = opMode;
@@ -108,9 +114,7 @@ public class RockinBot {
         // Initializes the pinpoint
         odo = o.hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        final double X_POD_OFFSET_MM = 114.3;
-        final double Y_POD_OFFSET_MM = -165.1;
-        odo.setOffsets(X_POD_OFFSET_MM, Y_POD_OFFSET_MM);
+        odo.setOffsets(114.3, -165.1);
         odo.setEncoderDirections(
                 GoBildaPinpointDriver.EncoderDirection.REVERSED,
                 GoBildaPinpointDriver.EncoderDirection.FORWARD);
@@ -127,7 +131,7 @@ public class RockinBot {
         leftShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         leftShooter.setDirection(DcMotor.Direction.REVERSE);
 
-        rightShooter = o.hardwareMap.get(DcMotorEx.class, "rightShooter"); // todo: this needs to be "rightshooter" then add the hardware stuff for the left shooter
+        rightShooter = o.hardwareMap.get(DcMotorEx.class, "rightShooter");
         rightShooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         rightShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //rightShooter.setDirection(DcMotor.Direction.REVERSE);
@@ -158,62 +162,69 @@ public class RockinBot {
         RobotLog.vv("Rockin' Robots", "Limelight initialized on AprilTag pipeline 0");
     }
 
+    // Color sensor functions
     public void initializeColorSensors() {
         color1 = o.hardwareMap.get(NormalizedColorSensor.class, "color1");
         color2 = o.hardwareMap.get(NormalizedColorSensor.class, "color2");
         color1.setGain(BALL_COLOR_GAIN);
         color2.setGain(BALL_COLOR_GAIN);
+        o.telemetry.addData("Color calibration", "Keep both sensors clear of balls");
+        o.telemetry.update();
+        color1Baseline = new NormalizedRGBA();
+        color2Baseline = new NormalizedRGBA();
+        for (int sample = 0; sample < 10; sample++) {
+            color1Reading = color1.getNormalizedColors();
+            color2Reading = color2.getNormalizedColors();
+            color1Baseline.red += color1Reading.red / 10;
+            color1Baseline.green += color1Reading.green / 10;
+            color1Baseline.blue += color1Reading.blue / 10;
+            color2Baseline.red += color2Reading.red / 10;
+            color2Baseline.green += color2Reading.green / 10;
+            color2Baseline.blue += color2Reading.blue / 10;
+            sleep(20);
+        }
+        if (color1Baseline.red <= 0 || color1Baseline.green <= 0 || color1Baseline.blue <= 0
+                || color2Baseline.red <= 0 || color2Baseline.green <= 0 || color2Baseline.blue <= 0) {
+            throw new IllegalStateException("Color calibration needs light on both sensors; INIT again");
+        }
         color1Reading = color1.getNormalizedColors();
         color2Reading = color2.getNormalizedColors();
         RobotLog.vv("Rockin' Robots", "Intake color sensors initialized");
     }
 
-    private String detectBallColor(NormalizedRGBA color) {
-        if (color.red >= BALL_COLOR_MIN_INTENSITY
-                && color.red > color.green * BALL_COLOR_DOMINANCE
-                && color.red > color.blue * BALL_COLOR_DOMINANCE) {
+    private String detectBallColor(NormalizedRGBA color, NormalizedRGBA baseline) {
+        if (color.green <= 0) {
+            return "NONE";
+        }
+        // Compare color/green ratios so an overall brightness change does not trigger detection.
+        float redIncrease = (color.red / color.green) / (baseline.red / baseline.green);
+        float blueIncrease = (color.blue / color.green) / (baseline.blue / baseline.green);
+        if (redIncrease >= BALL_COLOR_INCREASE && redIncrease > blueIncrease) {
             return "RED";
         }
-        if (color.blue >= BALL_COLOR_MIN_INTENSITY
-                && color.blue > color.green * BALL_COLOR_DOMINANCE
-                && color.blue > color.red * BALL_COLOR_DOMINANCE) {
+        if (blueIncrease >= BALL_COLOR_INCREASE && blueIncrease > redIncrease) {
             return "BLUE";
         }
         return "NONE";
     }
 
     public boolean hasBallDetected() {
-        if (color1 == null || color2 == null) {
-            throw new IllegalStateException("Call initializeColorSensors() before hasBallDetected()");
-        }
         color1Reading = color1.getNormalizedColors();
         color2Reading = color2.getNormalizedColors();
-        color1Detected = detectBallColor(color1Reading);
-        color2Detected = detectBallColor(color2Reading);
+        color1Detected = detectBallColor(color1Reading, color1Baseline);
+        color2Detected = detectBallColor(color2Reading, color2Baseline);
         return !color1Detected.equals("NONE") || !color2Detected.equals("NONE");
     }
 
-    public void printColorSensorDataOnScreen() {
-        o.telemetry.addData("color1", "%s R:%.4f G:%.4f B:%.4f",
-                color1Detected, color1Reading.red, color1Reading.green, color1Reading.blue);
-        o.telemetry.addData("color2", "%s R:%.4f G:%.4f B:%.4f",
-                color2Detected, color2Reading.red, color2Reading.green, color2Reading.blue);
-        o.telemetry.addData("Intake auto eject", ballEjecting);
-    }
-
     // Keep the detection active for the ejection window without blocking driving.
-    public boolean redBlueDetected(boolean intakeEnabled) {
+    public boolean redBlueDetected() {
         boolean ballDetected = hasBallDetected();
-        if (!intakeEnabled) {
-            ballEjecting = false;
-        }
+
         if (ballEjecting) {
-            if (ballEjectTimer.seconds() >= 0.7) {
-                ballEjecting = false;
-            }
+            ballEjecting = ballEjectTimer.seconds() < 0.7;
         } else if (!ballDetected) {
             ballEjectArmed = true;
-        } else if (ballEjectArmed && intakeEnabled) {
+        } else if (ballEjectArmed) {
             ballEjectTimer.reset();
             ballEjecting = true;
             ballEjectArmed = false;
@@ -221,46 +232,13 @@ public class RockinBot {
         return ballEjecting;
     }
 
-    public boolean hasAprilTag() {
-        return hasAprilTag(Integer.MIN_VALUE, Integer.MAX_VALUE);
-    }
-
-    public boolean hasRedAprilTag() {
-        return hasAprilTag(30, 37);
-    }
-
-    public boolean hasBlueAprilTag() {
-        return hasAprilTag(38, 45);
-    }
-
-    private boolean hasAprilTag(int minId, int maxId) {
-        return hasAprilTag(id -> id >= minId && id <= maxId);
-    }
-
-    private boolean hasAprilTag(IntPredicate matchesId) {
-        LLResult result = getAprilTagResult();
-        if (result == null) {
-            return false;
-        }
-        for (LLResultTypes.FiducialResult fiducial : result.getFiducialResults()) {
-            int id = fiducial.getFiducialId();
-            if (matchesId.test(id)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private LLResult getAprilTagResult() {
-        if (limelight == null) {
-            throw new IllegalStateException("Call initializeLimelight() before reading AprilTags");
-        }
         LLResult result = limelight.getLatestResult();
-        if (!limelight.isRunning()
-                || result == null
+        if (result == null
+                || !limelight.isRunning()
                 || !result.isValid()
                 || result.getPipelineIndex() != APRILTAG_PIPELINE
-                || !(result.getStaleness() <= LIMELIGHT_MAX_STALENESS_MS)) {
+                || result.getStaleness() > LIMELIGHT_MAX_STALENESS_MS) {
             return null;
         }
         return result;
@@ -292,57 +270,25 @@ public class RockinBot {
         }
     }
 
-    public void waitForAprilTag() {
-        waitForAprilTag(Integer.MIN_VALUE, Integer.MAX_VALUE, 30);
-    }
-
-    public boolean waitForRedAprilTag() {
-        return waitForRedAprilTag(30);
-    }
-
-    public boolean waitForRedAprilTag(double maxTimeoutSeconds) {
-        return waitForAprilTag(30, 37, maxTimeoutSeconds);
-    }
-
-    public boolean waitForBlueAprilTag() {
-        return waitForBlueAprilTag(30);
-    }
-
-    public boolean waitForBlueAprilTag(double maxTimeoutSeconds) {
-        return waitForAprilTag(38, 45, maxTimeoutSeconds);
-    }
-
-    public boolean waitForSecondAprilTag() {
-        return waitForSecondAprilTag(30);
-    }
-
     public boolean waitForSecondAprilTag(double maxTimeoutSeconds) {
-        return waitForAprilTag(id -> (id >= 30 && id <= 33) || (id >= 38 && id <= 41), maxTimeoutSeconds);
-    }
-
-    private boolean waitForAprilTag(int minId, int maxId, double maxTimeoutSeconds) {
-        return waitForAprilTag(id -> id >= minId && id <= maxId, maxTimeoutSeconds);
-    }
-
-    private boolean waitForAprilTag(IntPredicate matchesId, double maxTimeoutSeconds) {
         if (Double.isNaN(maxTimeoutSeconds) || maxTimeoutSeconds < 0) {
             throw new IllegalArgumentException("AprilTag timeout must be non-negative");
         }
         runtime.reset();
         while (!o.isStopRequested()
                 && runtime.seconds() < maxTimeoutSeconds) {
-            if (hasAprilTag(matchesId)) {
-                return true;
+            LLResult result = getAprilTagResult();
+            if (result != null) {
+                for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
+                    int id = tag.getFiducialId();
+                    if ((id >= 30 && id <= 33) || (id >= 38 && id <= 41)) {
+                        return true;
+                    }
+                }
             }
             o.idle();
         }
         return false;
-    }
-
-    public void stopLimelight() {
-        if (limelight != null) {
-            limelight.stop();
-        }
     }
 
     // Remote control driving functions
@@ -356,6 +302,7 @@ public class RockinBot {
         leftBackPower = (forward - strafe + rightStickX) * wheelMultiplier;
         rightBackPower = (forward + strafe - rightStickX) * wheelMultiplier;
 
+        double max;
         max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
         max = Math.max(max, Math.abs(leftBackPower));
         max = Math.max(max, Math.abs(rightBackPower));
@@ -422,31 +369,12 @@ public class RockinBot {
     }
 
     public void setLumberjackDown(){
-        setLumberjackPositions(0.1, 0.64);
-    } // was .655
+        setLumberjackPositions(0.1, 0.64); // was .655
+    } 
 
     public void setLumberjackUp(){
         setLumberjackPositions(0.73, 0.015);
     }
-
-    /*
-    public void releaseLumberjacks() {
-        ServoController rightcontroller = lumberjackRight.getController();
-        ServoController leftcontroller = lumberjackLeft.getController();
-        if (!(rightcontroller instanceof ServoControllerEx)) { // todo: you don't need this AI-slop
-            RobotLog.ee("Rockin' Robots", "Cannot release only the lumberjack: servo controller does not support per-port PWM");
-            return;
-        }
-        if(!(leftcontroller instanceof ServoControllerEx)){
-            RobotLog.ee("Rockin' Robots", "Cannot release only the lumberjack: servo controller does not support per-port PWM");
-            return;
-        }
-
-        ((ServoControllerEx) rightcontroller).setServoPwmDisable(lumberjackRight.getPortNumber());
-        ((ServoControllerEx) leftcontroller).setServoPwmDisable(lumberjackLeft.getPortNumber());
-        RobotLog.vv("Rockin' Robots", "Lumberjack PWM disabled");
-    }
-    */
 
     public void shooterVelocity(double lVel, double rVel) {
         RobotLog.vv("Rockin' Robots", "shooterPower(%.2f, %.2f)", lVel, rVel);
@@ -466,7 +394,7 @@ public class RockinBot {
     }
 
     public boolean getPinpointPosition() {     // Finds robot position
-        pinpointTime.reset();
+        ElapsedTime pinpointTime = new ElapsedTime();
 
         // Wait until Pinpoint is ready (up to 1s total).
         while (odo.getDeviceStatus() == GoBildaPinpointDriver.DeviceStatus.NOT_READY
@@ -483,7 +411,7 @@ public class RockinBot {
         // Read until we get non-NaN values, sharing the same 1s budget.
         do {
             odo.update();
-            pos = odo.getPosition();
+            Pose2D pos = odo.getPosition();
             xLoc = pos.getX(DistanceUnit.MM);
             yLoc = pos.getY(DistanceUnit.MM);
             hLoc = pos.getHeading(AngleUnit.DEGREES);
@@ -509,33 +437,6 @@ public class RockinBot {
         rightBackDrive.setPower(0);
     }
 
-    public void driveForward(int ms) {
-        leftFrontDrive.setPower(-0.5); // clock
-        rightFrontDrive.setPower(-0.5); // counter
-        leftBackDrive.setPower(-0.5); // counter
-        rightBackDrive.setPower(-0.5); // clock
-        sleep(ms);
-        stopMoving();
-    }
-
-    public void driveBack(int ms) {
-        leftFrontDrive.setPower(0.5); // counter
-        rightFrontDrive.setPower(0.5); // clock
-        leftBackDrive.setPower(0.5); // clock
-        rightBackDrive.setPower(0.5); // counter
-        sleep(ms);
-        stopMoving();
-    }
-
-    public void driveRight(int ms) {
-        leftFrontDrive.setPower(0.5); // clock
-        rightFrontDrive.setPower(0.5); // clock
-        leftBackDrive.setPower(-0.5); // clock
-        rightBackDrive.setPower(-0.5); // clock
-        sleep(ms);
-        stopMoving();
-    }
-
     public void driveToPos(double xTarget, double yTarget, double hTarget,
                            double xyAccuracy, double hAccuracy, double maxDuration) {
         driveToPos(xTarget, yTarget, hTarget, xyAccuracy, hAccuracy, maxDuration, 1.0);
@@ -550,6 +451,8 @@ public class RockinBot {
             RobotLog.vv("Rockin' Robots", "driveToPos ABORT: initial Pinpoint read failed");
             return;
         }
+
+        double max;
 
         double xDistance = xTarget - xLoc;
         double yDistance = yTarget - yLoc;
@@ -627,21 +530,13 @@ public class RockinBot {
         trigger.setPower(power);
     }
 
-    public void shootSequence(){
-        sleep(100);
-        triggerPower(1);
-        sleep(1500);
-        triggerPower(0);
-        sleep(200);
-    }
-
     public void printDataOnScreen() {
-        intakeCurrent = intake.getCurrent(CurrentUnit.MILLIAMPS);
-        rightShooterPower = rightShooter.getCurrent(CurrentUnit.MILLIAMPS);
-        leftShooterPower = leftShooter.getCurrent(CurrentUnit.MILLIAMPS);
+        double intakeCurrent = intake.getCurrent(CurrentUnit.MILLIAMPS);
+        double rightShooterPower = rightShooter.getCurrent(CurrentUnit.MILLIAMPS);
+        double leftShooterPower = leftShooter.getCurrent(CurrentUnit.MILLIAMPS);
 
-        o.telemetry.addData("Left shooter speed and Power", "%.2f, %.0f mA", leftShooterSpeed, leftShooterPower);
-        o.telemetry.addData("Right shooter speed and Power", "%.2f, %.0f mA", rightShooterSpeed, rightShooterPower);
+        o.telemetry.addData("Left shooter", "%.2f, %.0f mA", leftShooterSpeed, leftShooterPower);
+        o.telemetry.addData("Right shooter", "%.2f, %.0f mA", rightShooterSpeed, rightShooterPower);
         o.telemetry.addData("Intake power and current", "%.2f, %.0f mA", intakePower, intakeCurrent);
         o.telemetry.addData("Trigger Power", "%.2f", triggerPower);
         o.telemetry.addData("Front left/Right", "%4.2f, %4.2f", leftFrontPower, rightFrontPower);
@@ -651,6 +546,13 @@ public class RockinBot {
         o.telemetry.addData("Lumberjack Left position", "%.2f", lumberjackLeft.getPosition());
         o.telemetry.addData("Lumberjack Right position", "%.2f", lumberjackRight.getPosition());
 
+        o.telemetry.addData("color1", "%s R:%.2f G:%.2f B:%.2f",
+                color1Detected, color1Reading.red*100, color1Reading.green*100, color1Reading.blue*100);
+        o.telemetry.addData("color2", "%s R:%.2f G:%.2f B:%.2f",
+                color2Detected, color2Reading.red*100, color2Reading.green*100, color2Reading.blue*100);
+        o.telemetry.addData("Intake auto eject", ballEjecting);
+
+        printAprilTagDataOnScreen();
         o.telemetry.update();
     }
 }
