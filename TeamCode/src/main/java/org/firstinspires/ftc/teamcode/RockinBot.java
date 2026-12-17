@@ -131,7 +131,7 @@ public class RockinBot {
         leftShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         leftShooter.setDirection(DcMotor.Direction.REVERSE);
 
-        rightShooter = o.hardwareMap.get(DcMotorEx.class, "rightShooter"); // todo: this needs to be "rightshooter" then add the hardware stuff for the left shooter
+        rightShooter = o.hardwareMap.get(DcMotorEx.class, "rightShooter");
         rightShooter.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         rightShooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         //rightShooter.setDirection(DcMotor.Direction.REVERSE);
@@ -302,7 +302,7 @@ public class RockinBot {
         leftBackPower = (forward - strafe + rightStickX) * wheelMultiplier;
         rightBackPower = (forward + strafe - rightStickX) * wheelMultiplier;
 
-        double max = 0;
+        double max;
         max = Math.max(Math.abs(leftFrontPower), Math.abs(rightFrontPower));
         max = Math.max(max, Math.abs(leftBackPower));
         max = Math.max(max, Math.abs(rightBackPower));
@@ -452,7 +452,7 @@ public class RockinBot {
             return;
         }
 
-        double max = 0.0;
+        double max;
 
         double xDistance = xTarget - xLoc;
         double yDistance = yTarget - yLoc;
