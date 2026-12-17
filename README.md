@@ -46,14 +46,18 @@ the program list, without changing robot hardware configuration or other OpModes
 Connect the Limelight 3A to the Control Hub by USB and configure it with the
 hardware name `limelight`. In the Limelight web interface, configure pipeline 0
 as an AprilTag pipeline with the correct tag family, and save it.
+Creating `new RockinBot(this)` initializes both color sensors and initializes
+and starts the Limelight automatically as part of `initializeVars()`.
+Every OpMode using RockinBot therefore requires `color1`, `color2`, and
+`limelight` in the Robot Configuration; no separate initialization calls are needed.
 
 **Second Tip Auto** initializes and starts the camera during INIT. Driver Station
 telemetry displays an initial **AprilTag visible** reading. The existing driving
 and shooting sequence does not depend on tag visibility. Camera polling stops
 on normal completion.
 
-Other OpModes can call `r.initializeLimelight()`, then `r.hasAprilTag()` to check
-whether any AprilTag is visible, and `r.stopLimelight()` when finished.
+Other OpModes can call `r.hasAprilTag()` immediately after constructing RockinBot
+to check whether any AprilTag is visible, and `r.stopLimelight()` when finished.
 **3 Second Only** calls `r.waitForSecondAprilTag(15)` to wait for any second-tip
 tag with ID 30, 31, 32, 33, 38, 39, 40, or 41. Any one of these IDs satisfies the wait.
 Use `r.hasRedAprilTag()` for IDs 30-37 or `r.hasBlueAprilTag()` for IDs 38-45
@@ -84,9 +88,47 @@ Enable **Full 3D** in AprilTag pipeline 0 and configure the correct tag size for
 distance readings. Missing or invalid poses show an explicit N/A message;
 missing or stale detections show visibility as false and distance as N/A.
 Telemetry refreshes every half-second during PLAY without changing any controls.
-Camera polling stops when the OpMode exits, including STOP during INIT.
+Remote Control does not explicitly stop Limelight polling when it exits.
 Other OpModes can call `r.printAprilTagDataOnScreen()` after initialization,
 then `telemetry.update()` to send visibility and distance to the Driver Station.
+
+## Remote Control ball rejection
+
+Configure two REV color sensors as `color1` and `color2` in the Robot
+Configuration. RockinBot initializes them automatically along with the other
+robot hardware; automatic ball rejection still runs only when the OpMode calls
+`redBlueDetected(...)`.
+`RockinBot.hasBallDetected()` reports whether either sensor sees red or blue.
+`RockinBot.redBlueDetected(intakeEnabled)` handles the 0.7-second timer and
+clear-before-retrigger state, returning true while ejection should be active.
+Remote Control only uses an intake if/else: if that helper returns true, it calls
+`r.intakePower(-1)`; otherwise it applies the normal requested intake setting.
+Passing false cancels ejection and prevents a stopped intake from starting.
+The previous requested setting resumes afterward; driver changes made
+during ejection become the new setting to resume. Driving and shooter controls
+remain responsive because this feature uses a timer, not a blocking sleep.
+Both sensors must read clear after ejection before another ejection can start.
+The gamepad1 cross button immediately stops the intake and cancels ejection;
+a stopped intake does not automatically start when a ball is detected.
+STOP also stops the intake. Driver Station telemetry shows each sensor's detected
+color and whether automatic ejection is active.
+
+Both REV Color Sensor V3 sensors use software gain 4.0 to amplify dim readings.
+Color detection uses normalized RGB: red or blue must be at least 0.0011 and
+greater than both other channels by a factor of 1.5. Driver Station sensor rows
+include normalized R/G/B values during INIT and PLAY for calibration.
+These settings do not guarantee a detection range; software gain does not
+increase the light reaching the sensor or distinguish a ball from a similarly
+colored background.
+For calibration, INIT Remote Control without pressing PLAY so the intake and
+shooters remain stopped. Record each sensor's displayed R/G/B values with the
+intake empty, a red ball three inches from the sensor face, and a blue ball at
+the same distance, under unchanged lighting. Check other ball colors as well.
+Repeat at any greater required distance. Adjust
+`BALL_COLOR_GAIN`, `BALL_COLOR_MIN_INTENSITY`, and `BALL_COLOR_DOMINANCE` in
+RockinBot using those readings. If either ball cannot be distinguished reliably
+from the background, improve illumination or sensor placement rather than
+continuing to lower the threshold.
 
 ## Autonomous drive-to-position control
 

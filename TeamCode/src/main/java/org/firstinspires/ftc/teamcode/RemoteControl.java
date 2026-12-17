@@ -14,17 +14,9 @@ public class RemoteControl extends LinearOpMode {
     //Op mode runs when the robot runs. It runs the whole time.
     public void runOpMode() {
         RockinBot r = new RockinBot(this);
-        try {
-            r.initializeLimelight();
-            runControls(r);
-        } finally {
-            r.stopLimelight();
-        }
-    }
-    //left shooter 1735 at
-
-    private void runControls(RockinBot r) {
+        //left shooter 1735 at
         double intakePower = r.INTAKE_POWER;
+        double requestedIntakePower = intakePower;
         double triggerPower = r.TRIGGER_POWER;
         double leftShooterVelocity = r.LEFT_SHOOTER_VELOCITY;
         double rightShooterVelocity = r.RIGHT_SHOOTER_VELOCITY;
@@ -34,19 +26,18 @@ public class RemoteControl extends LinearOpMode {
         // Wait for the game to start (driver presses PLAY)
         telemetry.addData("Remote Control Ready", "press PLAY");
         RobotLog.vv("Rockin' Robots", "Remote Control Ready");
-        telemetry.addData("This code was last updated", "12/16/2026, 4:14 pm"); // Todo: Update this date when the code is updated
+        telemetry.addData("This code was last updated", "12/16/2026, 5:42 pm"); // Todo: Update this date when the code is updated
         telemetry.update();
 
         while (opModeInInit()) {
             telemetry.addData("Remote Control Ready", "press PLAY");
             r.printAprilTagDataOnScreen();
+            r.hasBallDetected();
+            r.printColorSensorDataOnScreen();
             telemetry.update();
             idle();
         }
         waitForStart();
-        if (isStopRequested()) {
-            return;
-        }
         r.intakePower(intakePower);
         r.shooterVelocity(leftShooterVelocity, rightShooterVelocity);
         ElapsedTime telemetryTimer = new ElapsedTime();
@@ -69,13 +60,18 @@ public class RemoteControl extends LinearOpMode {
 
             // Control the intake
             if(gamepad1.circle) {
-                r.intakePower(intakePower);
+                requestedIntakePower = intakePower;
             }
             else if(gamepad1.square) {
-                r.intakePower(-intakePower);
+                requestedIntakePower = -intakePower;
             }
             else if(gamepad1.cross) {
-                r.intakePower(0);
+                requestedIntakePower = 0;
+            }
+            if (r.redBlueDetected(requestedIntakePower != 0)) {
+                r.intakePower(-1);
+            } else {
+                r.intakePower(requestedIntakePower);
             }
 
             // Control the lumberjack, smaller numbers make right one go down and bigger numbers make left one go down
@@ -123,12 +119,13 @@ public class RemoteControl extends LinearOpMode {
 
             if (gamepad2.rightBumperWasReleased()) {
                 intakePower = Math.min(1, intakePower + 0.05);
-                r.intakePower(intakePower);
+                requestedIntakePower = intakePower;
             }
             if (gamepad2.leftBumperWasReleased()) {
                 intakePower = Math.max(-1, intakePower - 0.05);
-                r.intakePower(intakePower);
+                requestedIntakePower = intakePower;
             }
+
          
             velocityGraph.record(r.getLeftShooterVelocity(), r.getRightShooterVelocity(),
                     leftShooterVelocity, rightShooterVelocity, leftPValue, rightPValue);
@@ -138,10 +135,12 @@ public class RemoteControl extends LinearOpMode {
                 telemetry.addData("Trigger power setting", "%.0f%%", triggerPower * 100);
                 telemetry.addData("Intake power setting", "%.0f%%", intakePower * 100);
                 r.printAprilTagDataOnScreen();
+                r.printColorSensorDataOnScreen();
                 r.printDataOnScreen();
                 telemetryTimer.reset();
             }
             idle();
         }
+        r.intakePower(0);
     }
 }

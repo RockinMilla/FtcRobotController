@@ -12,7 +12,6 @@ public class SecondTipOnly extends LinearOpMode {
         RockinBot r = new RockinBot(this);
         r.setPIDFValues(8, 8, 11.7, 11.9);
 
-        r.initializeLimelight();  
         telemetry.addData("Autonomous Ready", "Shoot twice, then park");
         telemetry.addData("Version", "v20261207-05");
         telemetry.addData("AprilTag visible", r.hasAprilTag());

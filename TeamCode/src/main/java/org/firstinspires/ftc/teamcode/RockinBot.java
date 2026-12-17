@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.MotorControlAlgorithm;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -26,6 +28,18 @@ public class RockinBot {
     // Motors and sensors
     private LinearOpMode o;
     private DcMotorEx intake = null;
+    private NormalizedColorSensor color1;
+    private NormalizedColorSensor color2;
+    private NormalizedRGBA color1Reading;
+    private NormalizedRGBA color2Reading;
+    private String color1Detected = "NONE";
+    private String color2Detected = "NONE";
+    private static final float BALL_COLOR_GAIN = 4.0f;
+    private static final float BALL_COLOR_MIN_INTENSITY = 0.0011f;
+    private static final float BALL_COLOR_DOMINANCE = 1.5f;
+    private final ElapsedTime ballEjectTimer = new ElapsedTime();
+    private boolean ballEjecting;
+    private boolean ballEjectArmed = true;
     private Pose2D pos;
     private double xLoc = 0;
     private double yLoc = 0;
@@ -129,6 +143,9 @@ public class RockinBot {
         lumberjackLeft = o.hardwareMap.get(Servo.class, "lumberjackLeft");
         lumberjackRight = o.hardwareMap.get(Servo.class, "lumberjackRight");
 
+        initializeColorSensors();
+        initializeLimelight();
+
         RobotLog.vv("Rockin' Robots", "Hardware Initialized");
     }
 
@@ -139,6 +156,69 @@ public class RockinBot {
         }
         limelight.start();
         RobotLog.vv("Rockin' Robots", "Limelight initialized on AprilTag pipeline 0");
+    }
+
+    public void initializeColorSensors() {
+        color1 = o.hardwareMap.get(NormalizedColorSensor.class, "color1");
+        color2 = o.hardwareMap.get(NormalizedColorSensor.class, "color2");
+        color1.setGain(BALL_COLOR_GAIN);
+        color2.setGain(BALL_COLOR_GAIN);
+        color1Reading = color1.getNormalizedColors();
+        color2Reading = color2.getNormalizedColors();
+        RobotLog.vv("Rockin' Robots", "Intake color sensors initialized");
+    }
+
+    private String detectBallColor(NormalizedRGBA color) {
+        if (color.red >= BALL_COLOR_MIN_INTENSITY
+                && color.red > color.green * BALL_COLOR_DOMINANCE
+                && color.red > color.blue * BALL_COLOR_DOMINANCE) {
+            return "RED";
+        }
+        if (color.blue >= BALL_COLOR_MIN_INTENSITY
+                && color.blue > color.green * BALL_COLOR_DOMINANCE
+                && color.blue > color.red * BALL_COLOR_DOMINANCE) {
+            return "BLUE";
+        }
+        return "NONE";
+    }
+
+    public boolean hasBallDetected() {
+        if (color1 == null || color2 == null) {
+            throw new IllegalStateException("Call initializeColorSensors() before hasBallDetected()");
+        }
+        color1Reading = color1.getNormalizedColors();
+        color2Reading = color2.getNormalizedColors();
+        color1Detected = detectBallColor(color1Reading);
+        color2Detected = detectBallColor(color2Reading);
+        return !color1Detected.equals("NONE") || !color2Detected.equals("NONE");
+    }
+
+    public void printColorSensorDataOnScreen() {
+        o.telemetry.addData("color1", "%s R:%.4f G:%.4f B:%.4f",
+                color1Detected, color1Reading.red, color1Reading.green, color1Reading.blue);
+        o.telemetry.addData("color2", "%s R:%.4f G:%.4f B:%.4f",
+                color2Detected, color2Reading.red, color2Reading.green, color2Reading.blue);
+        o.telemetry.addData("Intake auto eject", ballEjecting);
+    }
+
+    // Keep the detection active for the ejection window without blocking driving.
+    public boolean redBlueDetected(boolean intakeEnabled) {
+        boolean ballDetected = hasBallDetected();
+        if (!intakeEnabled) {
+            ballEjecting = false;
+        }
+        if (ballEjecting) {
+            if (ballEjectTimer.seconds() >= 0.7) {
+                ballEjecting = false;
+            }
+        } else if (!ballDetected) {
+            ballEjectArmed = true;
+        } else if (ballEjectArmed && intakeEnabled) {
+            ballEjectTimer.reset();
+            ballEjecting = true;
+            ballEjectArmed = false;
+        }
+        return ballEjecting;
     }
 
     public boolean hasAprilTag() {
