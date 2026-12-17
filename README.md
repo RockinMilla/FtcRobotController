@@ -101,8 +101,17 @@ and automatic-ejection state without reading the sensors or advancing the timer.
 Readings remain unchanged while manual intake buttons bypass detection.
 
 Both REV Color Sensor V3 sensors use software gain 4.0 to amplify dim readings.
-Color detection uses normalized RGB: red or blue must be at least 0.0011 and
-greater than both other channels by a factor of 1.5. Driver Station sensor rows
+Keep both sensors clear of balls when pressing INIT. Initialization averages
+ten readings per sensor over about 0.2 seconds to record separate empty-intake
+baselines. Calibration requires nonzero red, green, and blue readings on both
+sensors; otherwise initialization reports an error.
+Detection compares each reading's red/green and blue/green ratios with that
+sensor's baseline ratios. A color must increase by at least 20%
+(`BALL_COLOR_INCREASE = 1.2`) and increase more than the other color.
+This rejects proportional brightness changes and distinguishes the supplied
+empty, red, blue, and yellow samples. It does not compensate for changes in the
+color of the lighting; INIT again with an empty intake after such changes.
+Driver Station sensor rows
 include normalized R/G/B values whenever `printDataOnScreen()` is called
 (during PLAY in Remote Control).
 These settings do not guarantee a detection range; software gain does not
@@ -114,7 +123,7 @@ Remote Control starts the intake and shooters on PLAY. Record each sensor's R/G/
 intake empty, a red ball three inches from the sensor face, and a blue ball at
 the same distance, under unchanged lighting. Check other ball colors as well.
 Repeat at any greater required distance. Adjust
-`BALL_COLOR_GAIN`, `BALL_COLOR_MIN_INTENSITY`, and `BALL_COLOR_DOMINANCE` in
+`BALL_COLOR_GAIN` and `BALL_COLOR_INCREASE` in
 RockinBot using those readings. If either ball cannot be distinguished reliably
 from the background, improve illumination or sensor placement rather than
 continuing to lower the threshold.

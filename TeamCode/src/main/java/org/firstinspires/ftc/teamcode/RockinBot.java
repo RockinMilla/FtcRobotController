@@ -65,12 +65,13 @@ public class RockinBot {
 
     // Color sensors
     private static final float BALL_COLOR_GAIN = 4.0f;
-    private static final float BALL_COLOR_MIN_INTENSITY = 0.0011f;
-    private static final float BALL_COLOR_DOMINANCE = 1.5f;
+    private static final float BALL_COLOR_INCREASE = 1.2f;
     private NormalizedColorSensor color1;
     private NormalizedColorSensor color2;
     private NormalizedRGBA color1Reading;
     private NormalizedRGBA color2Reading;
+    private NormalizedRGBA color1Baseline;
+    private NormalizedRGBA color2Baseline;
     private String color1Detected = "NONE";
     private String color2Detected = "NONE";
     private final ElapsedTime ballEjectTimer = new ElapsedTime();
@@ -167,20 +168,41 @@ public class RockinBot {
         color2 = o.hardwareMap.get(NormalizedColorSensor.class, "color2");
         color1.setGain(BALL_COLOR_GAIN);
         color2.setGain(BALL_COLOR_GAIN);
+        o.telemetry.addData("Color calibration", "Keep both sensors clear of balls");
+        o.telemetry.update();
+        color1Baseline = new NormalizedRGBA();
+        color2Baseline = new NormalizedRGBA();
+        for (int sample = 0; sample < 10; sample++) {
+            color1Reading = color1.getNormalizedColors();
+            color2Reading = color2.getNormalizedColors();
+            color1Baseline.red += color1Reading.red / 10;
+            color1Baseline.green += color1Reading.green / 10;
+            color1Baseline.blue += color1Reading.blue / 10;
+            color2Baseline.red += color2Reading.red / 10;
+            color2Baseline.green += color2Reading.green / 10;
+            color2Baseline.blue += color2Reading.blue / 10;
+            sleep(20);
+        }
+        if (color1Baseline.red <= 0 || color1Baseline.green <= 0 || color1Baseline.blue <= 0
+                || color2Baseline.red <= 0 || color2Baseline.green <= 0 || color2Baseline.blue <= 0) {
+            throw new IllegalStateException("Color calibration needs light on both sensors; INIT again");
+        }
         color1Reading = color1.getNormalizedColors();
         color2Reading = color2.getNormalizedColors();
         RobotLog.vv("Rockin' Robots", "Intake color sensors initialized");
     }
 
-    private String detectBallColor(NormalizedRGBA color) {
-        if (color.red >= BALL_COLOR_MIN_INTENSITY
-                && color.red > color.green * BALL_COLOR_DOMINANCE
-                && color.red > color.blue * BALL_COLOR_DOMINANCE) {
+    private String detectBallColor(NormalizedRGBA color, NormalizedRGBA baseline) {
+        if (color.green <= 0) {
+            return "NONE";
+        }
+        // Compare color/green ratios so an overall brightness change does not trigger detection.
+        float redIncrease = (color.red / color.green) / (baseline.red / baseline.green);
+        float blueIncrease = (color.blue / color.green) / (baseline.blue / baseline.green);
+        if (redIncrease >= BALL_COLOR_INCREASE && redIncrease > blueIncrease) {
             return "RED";
         }
-        if (color.blue >= BALL_COLOR_MIN_INTENSITY
-                && color.blue > color.green * BALL_COLOR_DOMINANCE
-                && color.blue > color.red * BALL_COLOR_DOMINANCE) {
+        if (blueIncrease >= BALL_COLOR_INCREASE && blueIncrease > redIncrease) {
             return "BLUE";
         }
         return "NONE";
@@ -189,8 +211,8 @@ public class RockinBot {
     public boolean hasBallDetected() {
         color1Reading = color1.getNormalizedColors();
         color2Reading = color2.getNormalizedColors();
-        color1Detected = detectBallColor(color1Reading);
-        color2Detected = detectBallColor(color2Reading);
+        color1Detected = detectBallColor(color1Reading, color1Baseline);
+        color2Detected = detectBallColor(color2Reading, color2Baseline);
         return !color1Detected.equals("NONE") || !color2Detected.equals("NONE");
     }
 
@@ -513,8 +535,8 @@ public class RockinBot {
         double rightShooterPower = rightShooter.getCurrent(CurrentUnit.MILLIAMPS);
         double leftShooterPower = leftShooter.getCurrent(CurrentUnit.MILLIAMPS);
 
-        o.telemetry.addData("Left shooter speed and Power", "%.2f, %.0f mA", leftShooterSpeed, leftShooterPower);
-        o.telemetry.addData("Right shooter speed and Power", "%.2f, %.0f mA", rightShooterSpeed, rightShooterPower);
+        o.telemetry.addData("Left shooter", "%.2f, %.0f mA", leftShooterSpeed, leftShooterPower);
+        o.telemetry.addData("Right shooter", "%.2f, %.0f mA", rightShooterSpeed, rightShooterPower);
         o.telemetry.addData("Intake power and current", "%.2f, %.0f mA", intakePower, intakeCurrent);
         o.telemetry.addData("Trigger Power", "%.2f", triggerPower);
         o.telemetry.addData("Front left/Right", "%4.2f, %4.2f", leftFrontPower, rightFrontPower);
@@ -524,10 +546,10 @@ public class RockinBot {
         o.telemetry.addData("Lumberjack Left position", "%.2f", lumberjackLeft.getPosition());
         o.telemetry.addData("Lumberjack Right position", "%.2f", lumberjackRight.getPosition());
 
-        o.telemetry.addData("color1", "%s R:%.4f G:%.4f B:%.4f",
-                color1Detected, color1Reading.red, color1Reading.green, color1Reading.blue);
-        o.telemetry.addData("color2", "%s R:%.4f G:%.4f B:%.4f",
-                color2Detected, color2Reading.red, color2Reading.green, color2Reading.blue);
+        o.telemetry.addData("color1", "%s R:%.2f G:%.2f B:%.2f",
+                color1Detected, color1Reading.red*100, color1Reading.green*100, color1Reading.blue*100);
+        o.telemetry.addData("color2", "%s R:%.2f G:%.2f B:%.2f",
+                color2Detected, color2Reading.red*100, color2Reading.green*100, color2Reading.blue*100);
         o.telemetry.addData("Intake auto eject", ballEjecting);
 
         printAprilTagDataOnScreen();
