@@ -30,16 +30,24 @@ public class RockinBot {
     private DcMotorEx intake = null;
     private NormalizedColorSensor color1;
     private NormalizedColorSensor color2;
+    private NormalizedColorSensor color3;
+    private NormalizedColorSensor color4;
     private NormalizedRGBA color1Reading;
     private NormalizedRGBA color2Reading;
+    private NormalizedRGBA color3Reading;
+    private NormalizedRGBA color4Reading;
     private String color1Detected = "NONE";
     private String color2Detected = "NONE";
+    private String color3Detected = "NONE";
+    private String color4Detected = "NONE";
     private static final float BALL_COLOR_GAIN = 4.0f;
     private static final float BALL_COLOR_MIN_INTENSITY = 0.0011f;
     private static final float BALL_COLOR_DOMINANCE = 1.5f;
     private final ElapsedTime ballEjectTimer = new ElapsedTime();
     private boolean ballEjecting;
     private boolean ballEjectArmed = true;
+    private final ElapsedTime yellowTimer = new ElapsedTime();
+    private boolean yellowTiming;
     private Pose2D pos;
     private double xLoc = 0;
     private double yLoc = 0;
@@ -161,10 +169,16 @@ public class RockinBot {
     public void initializeColorSensors() {
         color1 = o.hardwareMap.get(NormalizedColorSensor.class, "color1");
         color2 = o.hardwareMap.get(NormalizedColorSensor.class, "color2");
+        color3 = o.hardwareMap.get(NormalizedColorSensor.class, "color3");
+        color4 = o.hardwareMap.get(NormalizedColorSensor.class, "color4");
         color1.setGain(BALL_COLOR_GAIN);
         color2.setGain(BALL_COLOR_GAIN);
+        color3.setGain(BALL_COLOR_GAIN);
+        color4.setGain(BALL_COLOR_GAIN);
         color1Reading = color1.getNormalizedColors();
         color2Reading = color2.getNormalizedColors();
+        color3Reading = color3.getNormalizedColors();
+        color4Reading = color4.getNormalizedColors();
         RobotLog.vv("Rockin' Robots", "Intake color sensors initialized");
     }
 
@@ -182,6 +196,16 @@ public class RockinBot {
         return "NONE";
     }
 
+    private String detectYellowColor(NormalizedRGBA color) {
+        // The measured yellow sample has green stronger than both red and blue.
+        if (color.green >= BALL_COLOR_MIN_INTENSITY
+                && color.green > color.red * BALL_COLOR_DOMINANCE
+                && color.green > color.blue * BALL_COLOR_DOMINANCE) {
+            return "YELLOW";
+        }
+        return "NONE";
+    }
+
     public boolean hasBallDetected() {
         if (color1 == null || color2 == null) {
             throw new IllegalStateException("Call initializeColorSensors() before hasBallDetected()");
@@ -190,7 +214,31 @@ public class RockinBot {
         color2Reading = color2.getNormalizedColors();
         color1Detected = detectBallColor(color1Reading);
         color2Detected = detectBallColor(color2Reading);
-        return !color1Detected.equals("NONE") || !color2Detected.equals("NONE");
+        return color1Detected.equals("RED") || color1Detected.equals("BLUE")
+                || color2Detected.equals("RED") || color2Detected.equals("BLUE");
+    }
+
+    public boolean yellowDetected() {
+        if (!hasYellowDetected()) {
+            yellowTiming = false;
+            return false;
+        }
+        if (!yellowTiming) {
+            yellowTimer.reset();
+            yellowTiming = true;
+        }
+        return yellowTimer.seconds() > 1.5;
+    }
+
+    public boolean hasYellowDetected() {
+        if (color3 == null || color4 == null) {
+            throw new IllegalStateException("Call initializeColorSensors() before hasYellowDetected()");
+        }
+        color3Reading = color3.getNormalizedColors();
+        color4Reading = color4.getNormalizedColors();
+        color3Detected = detectYellowColor(color3Reading);
+        color4Detected = detectYellowColor(color4Reading);
+        return color3Detected.equals("YELLOW") && color4Detected.equals("YELLOW");
     }
 
     public void printColorSensorDataOnScreen() {
@@ -198,6 +246,10 @@ public class RockinBot {
                 color1Detected, color1Reading.red, color1Reading.green, color1Reading.blue);
         o.telemetry.addData("color2", "%s R:%.4f G:%.4f B:%.4f",
                 color2Detected, color2Reading.red, color2Reading.green, color2Reading.blue);
+        o.telemetry.addData("color3", "%s R:%.4f G:%.4f B:%.4f",
+                color3Detected, color3Reading.red, color3Reading.green, color3Reading.blue);
+        o.telemetry.addData("color4", "%s R:%.4f G:%.4f B:%.4f",
+                color4Detected, color4Reading.red, color4Reading.green, color4Reading.blue);
         o.telemetry.addData("Intake auto eject", ballEjecting);
     }
 

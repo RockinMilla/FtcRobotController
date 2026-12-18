@@ -94,11 +94,24 @@ then `telemetry.update()` to send visibility and distance to the Driver Station.
 
 ## Remote Control ball rejection
 
-Configure two REV color sensors as `color1` and `color2` in the Robot
-Configuration. RockinBot initializes them automatically along with the other
+`RockinBot.yellowDetected()` returns true only after `color3` and `color4` continuously
+see yellow for more than 1.5 seconds. Remote Control then stops the intake,
+resuming normal manual/red-blue control as soon as either sensor clears.
+Losing yellow on either sensor resets the timer; separate sightings do not add
+together. The timer starts during PLAY and does not block driving.
+Yellow uses the supplied measured sample: green must be at least 0.0011 and
+more than 1.5 times both red and blue. This matches that yellow sample but can
+also classify green objects as yellow, so verify with the actual game pieces
+and lighting. Yellow does not count as a red/blue detection.
+
+Configure four REV color sensors as `color1`, `color2`, `color3`, and `color4`
+in the Robot Configuration. `color1` and `color2` detect only red and blue;
+`color3` and `color4` detect only yellow. RockinBot initializes them automatically along with the other
 robot hardware; automatic ball rejection still runs only when the OpMode calls
 `redBlueDetected(...)`.
-`RockinBot.hasBallDetected()` reports whether either sensor sees red or blue.
+`RockinBot.hasBallDetected()` reports whether `color1` or `color2` sees red or blue.
+`RockinBot.hasYellowDetected()` reads `color3` and `color4` without starting the
+timer, allowing yellow readings during INIT without counting toward the delay.
 `RockinBot.redBlueDetected(intakeEnabled)` handles the 0.7-second timer and
 clear-before-retrigger state, returning true while ejection should be active.
 Remote Control only uses an intake if/else: if that helper returns true, it calls

@@ -33,6 +33,7 @@ public class RemoteControl extends LinearOpMode {
             telemetry.addData("Remote Control Ready", "press PLAY");
             r.printAprilTagDataOnScreen();
             r.hasBallDetected();
+            r.hasYellowDetected();
             r.printColorSensorDataOnScreen();
             telemetry.update();
             idle();
@@ -68,7 +69,9 @@ public class RemoteControl extends LinearOpMode {
             else if(gamepad1.cross) {
                 requestedIntakePower = 0;
             }
-            if (r.redBlueDetected(requestedIntakePower != 0)) {
+            if (r.yellowDetected()) {
+                r.intakePower(0);
+            } else if (r.redBlueDetected(requestedIntakePower != 0)) {
                 r.intakePower(-1);
             } else {
                 r.intakePower(requestedIntakePower);
