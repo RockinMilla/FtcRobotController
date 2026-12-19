@@ -10,21 +10,49 @@
     h2 { font-size: 16px; margin: 6px 0; }
     p { margin: 6px 0; }
     button { font: inherit; padding: 6px 10px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .controls-actions { display: flex; gap: 6px; margin-left: auto; }
+    .toggle { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+    .toggle input { appearance: none; width: 34px; height: 20px; margin: 0;
+      border: 1px solid #999; border-radius: 10px; background: #ddd; cursor: pointer; }
+    .toggle input::before { content: ''; display: block; width: 14px; height: 14px;
+      margin: 2px; border-radius: 50%; background: white; }
+    .toggle input:checked { background: #1565c0; border-color: #1565c0; }
+    .toggle input:checked::before { transform: translateX(14px); }
+    .toggle input:focus-visible { outline: 2px solid #1565c0; outline-offset: 2px; }
+    .toggle input:disabled { opacity: 0.5; cursor: not-allowed; }
     .live { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     iframe { width: 100%; height: 440px; border: 1px solid #ccc; box-sizing: border-box; }
     article { border: 1px solid #ccc; padding: 8px; margin-top: 8px; }
     canvas { display: block; width: 100%; height: 240px; }
     .left { color: #1565c0; } .right { color: #bf360c; }
     #error { color: #b71c1c; }
+    #live-analysis { display: grid; grid-template-columns: repeat(2, minmax(max-content, 1fr));
+      align-items: start; gap: 8px; }
+    #live-analysis table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    #live-analysis td, #live-analysis th { border: 1px solid #ccc; padding: 4px;
+      text-align: right; white-space: nowrap; }
+    #live-analysis th { background: #f0f0f0; }
+    #live-analysis tr.best td { background: #c8e6c9; }
+    #live-analysis td.top { font-weight: bold; color: #1b5e20; }
+    .shot-results { border-collapse: collapse; margin-top: 6px; }
+    .shot-results td, .shot-results th { border: 1px solid #ccc; padding: 4px 10px; text-align: right; }
+    .made { color: #2e7d32; } .missed { color: #c62828; }
     @media (max-width: 700px) { .live { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <h1>Shooter velocity <small>v20261111-02</small></h1>
   <p>USB: <code>adb forward tcp:8001 tcp:8001</code>, then open <code>http://localhost:8001</code>.</p>
-  <p>Keep this page open while running Second Tip Auto repeatedly. Each completed run automatically downloads a CSV to this PC; allow multiple downloads for this page in your browser.</p>
-  <button id="analyze" type="button">analyze me</button>
-  <button id="reconnect" type="button">Reconnect live graphs</button>
+  <p>Keep this page open while running Second Tip Auto repeatedly. Both analyses update automatically. Each completed run downloads a CSV to this PC; allow multiple downloads for this page in your browser.</p>
+  <div class="controls">
+    <label class="toggle"><input id="freeze" type="checkbox" role="switch" disabled>Freeze</label>
+    <label class="toggle"><input id="minmax" type="checkbox" role="switch" disabled>Min/Max</label>
+    <div class="controls-actions">
+      <button id="reset" type="button">Reset</button>
+      <button id="save-live" type="button" disabled>Save to file</button>
+    </div>
+  </div>
   <p id="status" role="status">Waiting for robot...</p>
   <p id="downloads" role="status"></p>
   <p id="error" role="alert"></p>
@@ -32,17 +60,157 @@
     <iframe title="Left shooter" src="/single?motor=left"></iframe>
     <iframe title="Right shooter" src="/single?motor=right"></iframe>
   </div>
+  <section id="live-analysis" aria-label="Live settings analysis"></section>
   <section id="analysis" aria-label="Run comparison"></section>
   <script>
     'use strict';
     const attempts = new Map();
+    const shotResults = new Map();
     const downloaded = new Set();
     const fields = ['t', 'l', 'r', 'lt', 'rt', 'lp', 'rp'];
     const status = document.getElementById('status');
     const error = document.getElementById('error');
+    const freezeToggle = document.getElementById('freeze');
+    const minMaxToggle = document.getElementById('minmax');
+    const liveControls = ['freeze', 'minmax', 'save-live']
+      .map(id => document.getElementById(id));
     let downloadCount = 0;
     let chartJobs = [];
     let polling = false;
+    let liveAnalysisHtml = null;
+    let runAnalysisKey = null;
+
+    function liveGraphs() {
+      return [...document.querySelectorAll('iframe')].map(frame => frame.contentWindow);
+    }
+
+    function graphsReady(graphs) {
+      return graphs.every(graph => graph &&
+        ['setFrozen', 'setMinMax', 'analyze', 'getSettingsRows']
+          .every(method => typeof graph[method] === 'function'));
+    }
+
+    function updateLiveControls() {
+      const graphs = liveGraphs();
+      liveControls.forEach(control => { control.disabled = !graphsReady(graphs); });
+      freezeToggle.checked = graphs.every(graph => graph && graph.frozen);
+      minMaxToggle.checked = graphs.every(graph => graph && graph.showMM);
+    }
+
+    function withLiveGraphs(action) {
+      const graphs = liveGraphs();
+      if (!graphsReady(graphs)) {
+        error.textContent = 'Live graphs are still loading. Try again.';
+        return;
+      }
+      action(graphs);
+      updateLiveControls();
+    }
+
+    function recordShotResult(motor, mark) {
+      shotResults.set(motor + ':' + mark.t, { ...mark, motor });
+      analyzeShots();
+      analyze();
+    }
+
+    function removeShotResult(motor, time) {
+      shotResults.delete(motor + ':' + time);
+      analyzeShots();
+      analyze();
+    }
+
+    function markedShots(run) {
+      return [...shotResults.values()].filter(mark => mark.attemptId === run.id);
+    }
+
+    function appendShotTable(article, marks) {
+      if (!marks.length) return;
+      const table = document.createElement('table');
+      table.className = 'shot-results';
+      const heading = document.createElement('tr');
+      ['Shooter', 'Time', 'Velocity (ticks/s)', 'Result'].forEach(text => {
+        const cell = document.createElement('th');
+        cell.textContent = text;
+        heading.append(cell);
+      });
+      table.append(heading);
+      marks.slice().sort((a, b) => a.t - b.t).forEach(mark => {
+        const row = document.createElement('tr');
+        const time = Number.isFinite(mark.runTime) ? (mark.runTime / 1000).toFixed(2) + ' s' :
+          new Date(mark.t).toLocaleTimeString();
+        [mark.motor === 'left' ? 'Left' : 'Right', time, Math.round(mark.v), mark.result]
+          .forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            row.append(cell);
+          });
+        row.lastChild.className = mark.result === 'Made' ? 'made' : 'missed';
+        table.append(row);
+      });
+      article.append(table);
+    }
+
+    freezeToggle.onchange = () => withLiveGraphs(graphs => {
+      const next = freezeToggle.checked;
+      const time = Date.now();
+      graphs.forEach(graph => graph.setFrozen(next, time));
+    });
+    minMaxToggle.onchange = () => withLiveGraphs(graphs => {
+      const next = minMaxToggle.checked;
+      graphs.forEach(graph => graph.setMinMax(next));
+    });
+    document.getElementById('save-live').onclick = () => withLiveGraphs(graphs => {
+      const tables = graphs.map(graph => graph.getSettingsRows());
+      const shotTables = ['left', 'right'].map(motor =>
+        [...shotResults.values()].filter(mark => mark.motor === motor).map(mark =>
+          [new Date(mark.t).toISOString(), mark.v, mark.result,
+            mark.attemptId || '', Number.isFinite(mark.runTime) ? mark.runTime : '']));
+      if (tables.every(rows => !rows.length) && shotTables.every(rows => !rows.length)) {
+        error.textContent = 'No live settings or shot results to save yet.';
+        return;
+      }
+      const rows = [['shooter', 'target_velocity', 'p', 'f', 'min', 'max', 'range',
+        'steady_data_s', 'std_dev', 'shots', 'avg_recovery_s', 'best',
+        'record_type', 'shot_timestamp', 'shot_velocity', 'shot_result', 'run_id', 'run_time_ms']];
+      tables.forEach((table, index) => {
+        const shooter = index === 0 ? 'Left' : 'Right';
+        table.forEach(row => rows.push([shooter, ...row, 'settings', '', '', '', '', '']));
+        shotTables[index].forEach(row => {
+          rows.push([shooter, ...Array(11).fill(''), 'shot', ...row]);
+        });
+      });
+      const date = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      saveCsv(rows, 'velocity-data-' + date + '.csv');
+      document.getElementById('downloads').textContent =
+        'CSV download requested for available shooter data. Check your Downloads folder.';
+    });
+    function analyzeShots() {
+      const graphs = liveGraphs();
+      if (!graphsReady(graphs)) return;
+      const sources = graphs.map(graph => {
+        graph.analyze();
+        const source = graph.document.getElementById('out');
+        source.style.display = 'none';
+        graph.draw();
+        return source;
+      });
+      const html = sources.map(source => source.innerHTML).join('\n');
+      if (html === liveAnalysisHtml) return;
+      liveAnalysisHtml = html;
+      const area = document.getElementById('live-analysis');
+      area.replaceChildren();
+      sources.forEach((source, index) => {
+        const article = document.createElement('article');
+        const title = document.createElement('h2');
+        title.textContent = (index === 0 ? 'Left' : 'Right') + ' shooter live settings';
+        article.append(title);
+        [...source.children].forEach(child => article.append(child.cloneNode(true)));
+        area.append(article);
+      });
+    }
+    document.querySelectorAll('iframe').forEach(frame => {
+      frame.addEventListener('load', () => { updateLiveControls(); analyzeShots(); });
+    });
 
     function validate(data) {
       if (!data || !Array.isArray(data.attempts)) throw new Error('Invalid run data from robot.');
@@ -57,20 +225,24 @@
       }
     }
 
-    function download(run) {
-      const rows = [['time_ms', 'left_ticks_s', 'right_ticks_s', 'left_target_ticks_s',
-        'right_target_ticks_s', 'left_p', 'right_p']];
-      run.samples.forEach(sample => rows.push(fields.map(field => sample[field])));
+    function saveCsv(rows, filename) {
       const csv = rows.map(row => row.join(',')).join('\r\n') + '\r\n';
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
       const link = document.createElement('a');
-      const date = new Date(run.startedAt).toISOString().replace(/[:.]/g, '-');
       link.href = url;
-      link.download = 'shooter-' + date + '-' + run.id + '.csv';
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function download(run) {
+      const rows = [['time_ms', 'left_ticks_s', 'right_ticks_s', 'left_target_ticks_s',
+        'right_target_ticks_s', 'left_p', 'right_p']];
+      run.samples.forEach(sample => rows.push(fields.map(field => sample[field])));
+      const date = new Date(run.startedAt).toISOString().replace(/[:.]/g, '-');
+      saveCsv(rows, 'shooter-' + date + '-' + run.id + '.csv');
       downloaded.add(run.id);
       downloadCount++;
       document.getElementById('downloads').textContent =
@@ -91,8 +263,17 @@
           attempts.set(run.id, run);
           if (run.complete && !downloaded.has(run.id)) download(run);
         }
+        // Recorded samples are append-only; retained windows can change at the same length.
+        const key = JSON.stringify([...attempts.values()].map(run => [
+          run.id, run.label, run.startedAt, run.complete, run.truncated, run.stoppedEarly,
+          run.samples.length, run.samples.length ? run.samples[run.samples.length - 1].t : null
+        ]));
+        if (key !== runAnalysisKey) {
+          runAnalysisKey = key;
+          analyze();
+        }
         status.textContent = 'Connected - ' + attempts.size +
-          ' run(s). Click analyze me to compare all runs.';
+          ' run(s). Analyses update automatically.';
         error.textContent = '';
       } catch (failure) {
         status.textContent = 'Disconnected - keeping recorded runs; reconnecting automatically.';
@@ -142,6 +323,14 @@
         g.stroke();
       });
       g.setLineDash([]);
+      markedShots(run).forEach(mark => {
+        if (!Number.isFinite(mark.runTime)) return;
+        const px = x(mark.runTime), py = y(mark.v);
+        g.fillStyle = mark.result === 'Made' ? '#2e7d32' : '#c62828';
+        g.beginPath(); g.arc(px, py, 5, 0, 2 * Math.PI); g.fill();
+        const label = (mark.motor === 'left' ? 'L ' : 'R ') + mark.result;
+        g.fillText(label, Math.max(left, Math.min(px + 8, right - 70)), Math.max(top + 12, py - 8));
+      });
     }
 
     function analyze() {
@@ -149,12 +338,16 @@
       area.replaceChildren();
       chartJobs = [];
       const runs = [...attempts.values()].sort((a, b) => a.startedAt - b.startedAt);
-      if (!runs.length) { area.textContent = 'No recorded runs yet.'; return; }
+      if (!runs.length && !shotResults.size) { area.textContent = 'No recorded runs yet.'; return; }
       let duration = 1000, maximum = 100;
       for (const run of runs) {
         for (const sample of run.samples) {
           duration = Math.max(duration, sample.t);
           maximum = Math.max(maximum, sample.l, sample.r, sample.lt, sample.rt);
+        }
+        for (const mark of markedShots(run)) {
+          if (Number.isFinite(mark.runTime)) duration = Math.max(duration, mark.runTime);
+          maximum = Math.max(maximum, mark.v);
         }
       }
       maximum = Math.ceil(maximum / 100) * 100;
@@ -180,19 +373,38 @@
           article.append(warning);
         }
         article.append(canvas);
+        appendShotTable(article, markedShots(run));
         area.append(article);
         const job = { canvas, run, duration, maximum };
         chartJobs.push(job);
         draw(job);
       });
+      const unmatched = [...shotResults.values()].filter(mark => !attempts.has(mark.attemptId));
+      if (unmatched.length) {
+        const article = document.createElement('article');
+        const title = document.createElement('h2');
+        title.textContent = 'Shots without a matching recorded run';
+        article.append(title);
+        appendShotTable(article, unmatched);
+        area.append(article);
+      }
     }
 
-    document.getElementById('analyze').onclick = analyze;
-    document.getElementById('reconnect').onclick = () => {
+    document.getElementById('reset').onclick = () => {
+      document.getElementById('live-analysis').replaceChildren();
+      liveAnalysisHtml = null;
+      for (const [key, mark] of shotResults) {
+        if (!mark.attemptId) shotResults.delete(key);
+      }
+      analyze();
+      liveControls.forEach(control => { control.disabled = true; });
+      freezeToggle.checked = false;
+      minMaxToggle.checked = false;
       document.querySelectorAll('iframe').forEach(frame => { frame.src = frame.getAttribute('src'); });
     };
     window.addEventListener('resize', () => chartJobs.forEach(draw));
-    setInterval(poll, 500);
+    setInterval(() => { poll(); updateLiveControls(); analyzeShots(); }, 500);
+    analyze();
     poll();
   </script>
 </body>
