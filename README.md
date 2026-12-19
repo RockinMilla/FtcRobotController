@@ -184,16 +184,48 @@ its sampling thread; the OpMode then returns normally and the FTC SDK stops the
 motors. The graph server stays available for downloads and the next attempt.
 Both live graphs freeze automatically when the attempt finishes, keeping the
 completed run visible. They resume automatically when the next attempt begins;
-the existing Freeze/Resume buttons still work manually.
+the shared Freeze toggle pauses both shooters when on and resumes both when off.
+The Min/Max toggle applies to both shooters. Reset reloads both live panels,
+clearing their live history, shot tracking, marks, and displayed live analysis.
+Recorded runs and their comparison graphs are preserved. Automatic shot analysis
+shows each shooter's settings and results side by side below the live panels,
+without switching to a stacked layout.
+The shared "Save to file" button downloads both shooters' live
+settings analysis in one CSV, with a Shooter column identifying each row.
+Each live chart fits the space below its controls without internal scrollbars,
+and redraws when its panel is resized, even while frozen.
+Each panel has a Left Shooter or Right Shooter title, followed by target velocity,
+current P, and current F with larger numeric values. Measured velocity remains on
+the graph instead of changing continuously in the header.
+Spin-up time runs from the first speed above 50 ticks/s until the shooter has
+stayed within 5% of its target for 0.3 seconds. Leaving that range, changing the
+target, or a sampling gap over 0.25 seconds restarts the steady-period check.
+Until spin-up is confirmed, its value is shown as `--`.
+Shot recovery durations remain available in the graphs and analysis.
+Tap a live graph and choose Made or Missed to record a shot for that shooter only.
+Made markers are green and Missed markers are red; tap a marker to change its result.
+Choose Delete in that popup to remove a Made/Missed marker or an automatically
+detected shot, including one still recovering. Detected shots are excluded from
+shot counts and recovery statistics, and their associated Made/Missed results
+are removed from both analyses and future CSV exports. Their raw speed samples
+remain on the graph but stay excluded from steady-speed statistics and Min/Max.
+Cancel or Escape leaves it unchanged. Save to file includes shot-result rows with
+the shooter, timestamp, velocity, and result, alongside settings-analysis rows.
+Shot analysis updates automatically with Made/Missed counts per setting and each marked shot's result.
+Run analysis updates automatically with marks and results on their matching recorded run,
+using the robot's run ID and elapsed time rather than comparing device clocks.
+Marks without a matching recorded run are listed separately.
+Reset clears live markers but preserves recorded-run results in the dashboard.
+Save to file includes run IDs and elapsed times; save before leaving the page.
 
 For each trial, press STOP, reload balls safely, then INIT/PLAY **Second Tip Auto**
-again. Click **analyze me** to compare graphs from multiple runs, aligned to each
+again. Graphs from multiple runs are compared automatically, aligned to each
 attempt's start, on matching time and speed scales.
 Keep the page open: when each run completes, it automatically downloads a separate
 `shooter-<timestamp>-<run-id>.csv` to the PC's Downloads folder (or the browser's
 configured download location). Allow multiple automatic downloads for this page;
 disable the browser's "ask where to save each file" option for unattended saving.
-There are no manual result-entry or backup/export steps.
+Recorded run CSVs download automatically; Save to file also includes manually marked shot results.
 The CSV columns are elapsed milliseconds, left/right measured ticks/sec,
 left/right target ticks/sec, and left/right P values.
 Track shooting success separately; velocity alone cannot prove a shot scored.
@@ -219,6 +251,27 @@ visible while tuning. Standard positional lumberjack servos do not provide
 individual current readings through this API.
 This OpMode uses the same configured hardware as Remote Control and requires
 motors supporting `DcMotorEx` current sensing (REV Hub motor ports).
+
+## Single Servo Test
+
+Select **Single Servo Test** to adjust the standard positional servo configured
+as `lumberjack`. This self-contained OpMode initializes only that servo.
+On gamepad 1, hold D-pad right to increase its position or D-pad
+left to decrease it at 0.2 position units per second, limited to 0.0 through 1.0.
+Releasing the D-pad stops position adjustments; the servo holds its last command.
+If both directions are pressed, D-pad right takes priority.
+Telemetry shows the current commanded servo position to two decimal places,
+updated each loop; this is not measured physical feedback.
+
+## Pinpoint Drive Test
+
+Select **Pinpoint Drive Test**, press PLAY, and move the robot around the field
+by hand. This test initializes only the configured `pinpoint` sensor, using
+RockinBot's existing pod offsets, encoder directions, and pod type; it does not
+initialize or command the drive motors or other robot mechanisms.
+Driver Station telemetry shows X/Y position in millimeters, heading in degrees,
+and Pinpoint status. Stop and restart the OpMode to reset the pose.
+Coordinates are X forward, Y left, and heading counterclockwise.
 
 ## Lumberjack Test
 
